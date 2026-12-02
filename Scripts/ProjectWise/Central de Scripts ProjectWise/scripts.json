@@ -130,6 +130,19 @@
       "modo": "integrado",
       "risco": "critico",
       "dependencias": ["module:PWPS_DAB", "module:ImportExcel"]
+    },
+    {
+      "id": "copiar-pasta-para-pw",
+      "icone": "E8C8",
+      "ordem": 110,
+      "nome": "Copiar pasta local para o ProjectWise",
+      "categoria": "Documentos",
+      "descricao": "Importa os arquivos de uma pasta local ou de rede (inclusive das subpastas) direto na pasta escolhida do ProjectWise, sem recriar a estrutura e renomeando duplicados.",
+      "arquivo": "..\\ExecucaoManualUsuario\\19 - Copiar Pasta Local para ProjectWise.ps1",
+      "tipo": "powershell",
+      "modo": "externo",
+      "risco": "alto",
+      "dependencias": ["module:PWPS_DAB"]
     }
   ]
 }

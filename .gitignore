@@ -7,3 +7,9 @@ Logs/
 **/tmp_rbac_js/
 *.db-journal
 *.log
+
+# Pacotes gerados (GitHub recusa arquivos > 100 MB)
+Scripts/SharePoint/sharepoint-downloader.zip
+
+# Relatorios gerados pelos scripts
+**/ExecucaoManualUsuario/exports/

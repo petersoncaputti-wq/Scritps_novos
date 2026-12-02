@@ -89,9 +89,19 @@ try {
         }
     }
     if ($needsInstall) {
-        Write-Host 'Instalando/verificando dependencias. Esta etapa requer internet...'
-        & $pythonPath -m pip install -r $requirementsPath
-        if ($LASTEXITCODE -ne 0) { throw 'Falha na instalacao das dependencias. Verifique internet/proxy corporativo e execute novamente.' }
+        $wheelsPath = Join-Path $PSScriptRoot 'wheels'
+        $installed = $false
+        if (Get-ChildItem -LiteralPath $wheelsPath -Filter '*.whl' -ErrorAction SilentlyContinue) {
+            Write-Host 'Instalando dependencias a partir da pasta wheels (offline)...'
+            & $pythonPath -m pip install --no-index --find-links $wheelsPath -r $requirementsPath
+            $installed = ($LASTEXITCODE -eq 0)
+            if (-not $installed) { Write-Host 'Pacotes offline incompletos/incompativeis com este Python. Tentando pela internet...' -ForegroundColor Yellow }
+        }
+        if (-not $installed) {
+            Write-Host 'Instalando/verificando dependencias. Esta etapa requer internet...'
+            & $pythonPath -m pip install --timeout 15 --retries 1 --find-links $wheelsPath -r $requirementsPath
+            if ($LASTEXITCODE -ne 0) { throw 'Falha na instalacao das dependencias. Sem acesso ao pypi.org (internet/proxy corporativo) e a pasta wheels nao cobre este Python.' }
+        }
         & $pythonPath -c 'import playwright.sync_api, requests, msal, msal_extensions, tkinter'
         if ($LASTEXITCODE -ne 0) { throw 'Dependencias incompletas.' }
         @{folder=$PSScriptRoot; requirements=$requirementsHash} | ConvertTo-Json | Set-Content -LiteralPath $markerPath -Encoding UTF8
