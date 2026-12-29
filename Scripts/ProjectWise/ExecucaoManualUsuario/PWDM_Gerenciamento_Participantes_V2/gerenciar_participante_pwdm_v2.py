@@ -67,7 +67,7 @@ def iniciar_navegador(playwright: Playwright) -> tuple[Browser, BrowserContext, 
         "viewport": {"width": 1366, "height": 768},
     }
 
-    if deve_usar_sessao_salva():
+    if os.getenv("PW_CENTRAL_WEB") != "1" and deve_usar_sessao_salva():
         if ARQUIVO_SESSAO.exists():
             print(f"[INFO] Usando sessao salva para teste: {ARQUIVO_SESSAO.resolve()}")
             opcoes_contexto["storage_state"] = str(ARQUIVO_SESSAO)
@@ -82,8 +82,8 @@ def iniciar_navegador(playwright: Playwright) -> tuple[Browser, BrowserContext, 
 def abrir_portal(page: Page) -> None:
     print(f"[2/9] Acessando portal: {URL_PORTAL}")
     page.goto(URL_PORTAL, wait_until="domcontentloaded")
-    print("\nSe necessario, faca login manualmente no navegador.")
-    input("Quando estiver autenticado, pressione ENTER no terminal...")
+    from login_web import confirmar_login
+    confirmar_login(page, "pwdm.bentley.com")
 
 
 def navegar_com_redirect(page: Page, url: str, timeout: int = 60000) -> None:

@@ -1,0 +1,190 @@
+﻿<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Prévias · Central de Scripts</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px "Segoe UI",sans-serif;background:var(--bg);color:var(--ink);--bg:#f3f6f7;--ink:#152e35;--card:white;--line:#e0e8e9;--muted:#62747f;--green:#006e50;--active:#e0f4ec;--warn:#b74433;--pink:#fff0ec}button,input{font:inherit;color:inherit;background:none;border:none;cursor:pointer}button{display:flex;align-items:center;gap:10px;text-align:left}button:hover{filter:brightness(.95);box-shadow:0 0 0 1px #88ab9e}svg{width:19px;height:19px;flex:none}header,nav,.flex,.brand,.user,.tools,.find,.tabs,.tag,.logo,.top{display:flex;align-items:center;gap:12px}header,.top,.tools{justify-content:space-between}nav{justify-content:center;background:#111c27;color:#abb9c6;padding:8px;gap:6px;position:sticky;top:0;z-index:4}nav button{padding:8px 17px;border-radius:7px;font-size:13px}nav .on{background:#ddf9b4;color:#152e35;font-weight:600}nav span{margin-right:16px;font-size:11px;letter-spacing:1.5px}header{height:75px;padding:0 3%;background:var(--card);border-bottom:1px solid var(--line)}.brand{font-size:19px;font-weight:650;letter-spacing:-.6px}.logo,.avatar,.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--active);color:var(--green);flex:none}.logo{background:#09674d;color:white}.logo svg{width:25px;height:25px}.avatar{border-radius:50%;font-weight:600;font-size:13px}.user{font-size:13px;font-weight:600}.user small{display:block;margin-top:2px;font-weight:400}.round{padding:9px;border-radius:10px}.user .round{margin-right:8px}.muted,small,p{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:650;text-transform:uppercase;color:var(--muted)}h1,h2,h3,p{margin:0}h1{letter-spacing:-1.3px;font-size:31px;font-weight:650}h2{letter-spacing:-.6px;font-size:22px}h3{letter-spacing:-.25px;font-size:16px;font-weight:620}p{line-height:1.45;font-size:13px}.a{display:grid;grid-template-columns:245px 1fr}.a aside{background:#073d36;color:#fafffb;padding:30px 18px 23px;min-height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px}.a aside .brand{margin:0 6px 35px}.a .logo{background:#bcf48f;color:#063932}.a aside .eyebrow{margin:15px 12px 9px;color:#92bdb3}.a aside button{padding:13px 12px;color:#d8ebe5;border-radius:9px;font-size:13.5px;width:100%}.a aside button.on{background:#ffffff1c;color:#c6ffa8;font-weight:600}.n{margin-left:auto;font-size:12px;opacity:.8}.a header{background:none;border:none;height:72px;padding:0}.a main{padding:0 3% 24px;min-width:0}.tools{margin:14px 0 23px}.find{width:330px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 14px;color:var(--muted)}.find input{outline:none;cursor:text;flex:1;min-width:0;color:var(--ink)}.find:focus-within{border-color:var(--green)}kbd{font:11px "Segoe UI";border:1px solid var(--line);padding:2px 6px;border-radius:5px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.tile{background:var(--card);border:1px solid var(--line);box-shadow:0 3px 6px #243b4604;border-radius:16px;padding:17px 19px;display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:165px}.tile h3{margin:13px 0 6px}.tile .top{gap:9px}.tile .top small{margin-right:auto;font-weight:600}.tile:hover,.row:hover{border-color:var(--green);box-shadow:0 3px 9px #00382b11}.tag{font-size:11px;font-weight:600;background:var(--pink);color:var(--warn);padding:4px 8px;border-radius:6px;gap:4px}.tag svg{height:13px;width:13px}.tile .top>svg{color:var(--muted);width:17px}.art{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}.bottom{margin-top:auto;position:relative;padding-top:145px}.bottom .art{width:150%;left:-20%;height:165px;top:0}.foot{color:#b5d9ce;font-size:12px;padding:12px;display:flex;align-items:center;gap:9px}.dot{width:7px;height:7px;background:#a4ee85;border-radius:50%}.b main,.c main{max-width:1580px;margin:auto;padding:16px 3% 32px}.b{--bg:#f7f8fa;--ink:#17283d}.tabs{gap:22px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow:auto}.tabs button{white-space:nowrap;padding:0 1px 13px;color:var(--muted);border-bottom:3px solid transparent;font-size:13px}.tabs .on{color:var(--green);border-color:var(--green);font-weight:650}.columns{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:24px;align-items:start}.table,.detail{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--card)}.row,.thead{display:grid;grid-template-columns:40px minmax(230px,1.6fr) 1fr 130px 18px;align-items:center;gap:10px;padding:0 19px;width:100%;height:52px;border-bottom:1px solid var(--line);font-size:13px}.row:last-child{border-bottom:none}.row.on{background:var(--active);box-shadow:inset 4px 0 var(--green)}.row .icon{width:30px;height:30px;border-radius:8px}.row .icon svg{width:17px}.row b{font-weight:600}.thead{height:40px;font-size:11px;text-transform:uppercase;letter-spacing:1px;background:#f0f3f6;color:var(--muted);font-weight:600}.row .tag{justify-self:start}.cover{height:104px;position:relative;background:#064d41;color:#cdfda6;overflow:hidden;padding:22px}.cover .icon{width:56px;height:56px;background:#ffffff20;color:white}.cover .icon svg{width:29px;height:29px}.detail article{padding:24px}.detail h2{margin:10px 0}.detail p{font-size:14px}.detail .tag{width:fit-content;margin:20px 0 10px}.primary{background:#087452;color:white;justify-content:center;padding:13px;border-radius:10px;width:100%;font-weight:600;margin-top:24px}.detail hr{border:0;border-top:1px solid var(--line);margin:23px 0}.c{--bg:#0e171e;--ink:#f1f7fa;--muted:#a0b1bd;--card:#17232d;--line:#2a3945;--green:#aef5c9;--active:#1e423d;--pink:#412e31;--warn:#ffafa1;min-height:100vh}.c header{background:transparent}.c .logo{background:#b0f4bc;color:#0f3029}.hero{position:relative;background:linear-gradient(110deg,#103933,#145041);overflow:hidden;border-radius:20px;margin:10px 0 25px;padding:28px 34px}.hero .art{width:60%;left:40%}.hero h1{position:relative;font-size:32px;margin-bottom:17px}.hero .find{width:52%;position:relative;background:#f4faf9;--ink:#092e24;color:#465c57;--line:#cbd8d3}.c .grid{grid-template-columns:1fr 1fr;gap:11px 15px}.compact{padding:15px 18px;gap:15px;border:1px solid var(--line);background:var(--card);border-radius:13px;min-height:76px}.compact h3{font-size:15px;margin-bottom:4px}.compact .tag{margin-left:auto}.compact>svg{margin-left:auto;color:var(--muted)}.compact .tag+svg{margin-left:0}.c .tabs{gap:10px;border:none}.c .tabs button{border-radius:8px;border:1px solid var(--line);padding:9px 14px}.c .tabs .on{background:var(--active);border-color:#3b675b}.section{margin-bottom:16px}.section h2{font-size:20px}dialog{background:var(--card);color:var(--ink);padding:0;width:400px;border:none;border-radius:17px}dialog::backdrop{background:#081a25aa}.close{position:absolute;top:10px;right:10px;background:#fff;color:#1b3135;border-radius:20px;padding:6px;z-index:2}.empty{padding:32px}.crumb{color:var(--muted);font-size:13px}.count{font-size:14px;letter-spacing:0;color:var(--muted);font-weight:500;margin-left:8px}.a .tile h3{font-size:15.5px}.a .tile .icon{width:36px;height:36px}.a .tile:nth-child(3n+1){}@media(max-width:1180px){.grid{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr 295px}.row,.thead{grid-template-columns:28px 1fr 112px 16px}.row>:nth-child(3),.thead>:nth-child(3){display:none}.a{grid-template-columns:221px 1fr}}@media(max-width:830px){nav span,.a aside .bottom,.a aside .eyebrow,.crumb,.user div:last-child{display:none}.a,.columns{display:block}.a aside{min-height:0;flex-direction:row;overflow:auto;padding:10px}.a aside .brand{display:none}.a aside button{white-space:nowrap}.tools{flex-wrap:wrap}.grid,.c .grid{grid-template-columns:1fr}.hero .find,.find{width:100%}.hero .art{opacity:.3}.detail{margin-top:12px}.user{margin-left:auto}nav button{padding:8px;font-size:12px}}
+
+nav{display:none}
+body.noite{--bg:#0e171e;--ink:#f1f7fa;--muted:#abbbc6;--card:#182530;--line:#2a3b47;--green:#aef5c9;--active:#1e423d;--pink:#432c30;--warn:#ffb5a7;color-scheme:dark}
+.noite .a aside{background:#0a302e;border-right:1px solid #244440}
+.noite .tile:hover{border-color:#76cfa7;filter:brightness(1.1)}
+.noite .find input::placeholder{color:var(--muted)}
+.a .bottom{padding-top:125px}.bottom .art{height:128px}
+.a aside .toggle{border-top:1px solid #ffffff24;border-radius:0;margin-top:5px}
+.track{margin-left:auto;width:35px;height:20px;background:#ffffff42;border-radius:20px;padding:3px}
+.track:after{content:"";display:block;width:14px;height:14px;background:white;border-radius:50%}
+.noite .track{background:#bcf48f}.noite .track:after{background:#073d36;transform:translateX(15px)}
+#mobile{display:none}
+@media(max-width:830px){#mobile{display:flex}.a header{justify-content:flex-start}.a aside button{flex-shrink:0;width:auto}}
+
+.a{grid-template-columns:260px minmax(0,1fr)}.a aside{position:sticky;top:0;height:100vh;min-height:620px}.a aside .brand{white-space:nowrap;font-size:18px}.a .tools{margin:6px 0 17px}.a .tabs{gap:18px;margin-bottom:16px}.a .tabs button{font-size:13px;padding-bottom:11px}.a .tile{min-height:150px;padding:14px 17px}.a .tile h3{margin:10px 0 5px}.find{width:365px}.a aside .external{font-size:12.5px;gap:7px;white-space:nowrap;padding-right:7px}.external svg:last-child{width:15px;margin-left:auto;opacity:.74}.a .bottom{padding-top:106px}.bottom .art{height:107px}.settings{max-width:870px;margin-top:26px}.settings section{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:25px;margin:16px 0}.settings h3{margin-bottom:5px}.settings .flex{gap:18px}.settings .icon{width:44px;height:44px}.fields{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:24px}.fields label{font-size:13px;color:var(--muted)}.fields input,.fields select{display:block;border:1px solid var(--line);color:var(--ink);background:var(--bg);padding:12px;width:100%;border-radius:8px;margin-top:7px;font:inherit}.settings .primary{width:auto;margin-left:auto;padding:11px 18px}.settings .flex button{margin:0 0 0 auto;white-space:nowrap}.settings .toggle{margin-left:auto;padding:10px;border-radius:10px;background:var(--active)}.settings .track{background:#829791}.noite .settings .track{background:#bcf48f}.settings .note{font-size:12px;margin-top:15px}
+@media(max-width:830px){.a{display:block}.a aside{height:auto;min-height:0;position:static}.settings .flex{flex-wrap:wrap}.fields{grid-template-columns:1fr}}
+</style><style>
+body{--tint:#eff8f4;--cool:#ecf2ff;--blue:#345eab;--warnbg:#fff4dc;--amber:#975d04}body.noite{--tint:#15332e;--cool:#253852;--blue:#adcaff;--warnbg:#49371e;--amber:#f9cd83}
+.a header{height:63px}.crumb button{color:var(--green);padding:0;font-weight:600}.crumb svg{width:16px}
+.r2{max-width:1600px;margin:auto;padding-bottom:15px}.r2 .head{margin:8px 0 22px}.r2 h1{font-size:clamp(25px,2.25vw,34px);line-height:1.2}.r2 .head p{margin-top:7px;font-size:14px}.r2 h2,.pop h2{display:flex;align-items:center;gap:10px;letter-spacing:-.4px;font-size:17px;font-weight:650}.pop h2{font-size:21px;margin:0 25px 10px 0}.r2 h2 i{display:grid;place-items:center;border-radius:8px;background:var(--active);color:var(--green);width:26px;height:26px;font:600 13px 'Segoe UI'}
+.r2 button,.pop button{justify-content:center;font-size:13px;font-weight:600;gap:7px;padding:9px 13px;border-radius:9px;white-space:nowrap}.r2 button svg,.pop button svg{width:16px;height:16px}.r2 .link,.pop .link{color:var(--green);padding:6px}.r2 button:hover,.pop button:hover{background:var(--tint);filter:none}.r2 button:disabled,.pop button:disabled{opacity:.48;cursor:default;box-shadow:none;background:var(--bg);color:var(--muted)}.alt2{border:1px solid var(--line);background:var(--card)}
+.r2 .go,.pop .go{background:#087553;color:white;padding:11px 17px}.noite .go{background:#aff3c5;color:#10382d}.go:not(:disabled):hover,.pop .go:hover{filter:brightness(.94);background:#087553;color:white}
+.box2{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px 21px;min-width:0;box-shadow:0 3px 8px #142a3904}.r2 .top{flex-wrap:wrap}.r2 .people{display:flex;align-items:center;gap:14px 25px;margin-bottom:17px;flex-wrap:wrap}.people .chips{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.person2{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:28px;padding:4px 7px 4px 5px;font-size:13px;font-weight:600}.person2 .avatar{height:29px;width:29px;font-size:11px}.person2:nth-child(even) .avatar{color:var(--blue);background:var(--cool)}.person2 button{padding:4px;color:var(--muted)}.person2 button svg{width:13px;height:13px}
+.layout2{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,30%);gap:17px;align-items:start}.r2 .tree{padding:0;overflow:hidden}.inner2{padding:19px 21px 0}.r2 .con{display:flex;align-items:center;max-width:100%;gap:9px;margin:14px 0 10px;color:var(--muted);font-size:12px}.r2 select,.r2 input,.pop input,.pop select,.pop textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--ink);background:var(--card);min-width:0;outline-color:var(--green)}.r2 select{flex:1;font-size:13.5px;font-weight:600}.r2 .filter{display:flex;gap:9px}.filter label{position:relative;flex:1;display:flex;min-width:0}.filter label svg{position:absolute;left:12px;top:10px;width:17px;color:var(--muted)}.filter label input{width:100%;padding-left:38px;cursor:text;font-size:13px}.r2 .count2{color:var(--muted);font-size:12px;padding:10px 0;gap:4px}.count2 .flex{gap:6px}
+.scroll2{height:clamp(295px,calc(100vh - 580px),495px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;border-block:1px solid var(--line)}
+.r2 .project2{display:flex;align-items:center;gap:10px;min-height:49px;padding:8px 20px;border-bottom:1px solid var(--line)}.project2.open{background:var(--tint)}.project2>button{flex:1;justify-content:flex-start;white-space:normal;padding:5px 0;gap:10px;font-size:14px}.project2>button:hover{box-shadow:none;background:none}.project2 button svg:first-child{color:var(--muted);width:14px}.project2.open button svg:first-child{transform:rotate(90deg)}.project2 button svg:nth-child(2){color:var(--green);width:19px;height:19px}.r2 input[type=checkbox],.pop input[type=checkbox]{width:16px;height:16px;accent-color:#087553;margin:0;flex:none;cursor:pointer}
+.sub2{padding:6px 19px 8px 55px;border-bottom:1px solid var(--line)}.sub2 label{display:flex;align-items:center;padding:8px 7px;cursor:pointer;gap:12px;font-size:13px;border-radius:8px}.sub2 label:hover{background:var(--bg)}.sub2 small,.r2 .pill2,.pop .pill2{font-size:11.5px;color:var(--green);background:var(--active);font-weight:600;padding:4px 8px;border-radius:7px;white-space:nowrap}.sub2 small{margin-left:auto}.sub2 small.list2{background:var(--cool);color:var(--blue)}.r2 .pill2.wait,.pop .wait{background:var(--warnbg);color:var(--amber)}
+.treefoot{padding:14px 21px;font-size:13px;color:var(--muted)}.side2{display:grid;gap:16px;min-width:0}.summary2{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--bg);padding:14px 2px;border-radius:12px;margin:17px 0 12px}.summary2 div{display:grid;gap:2px;text-align:center;font-size:12px;color:var(--muted)}.summary2 div+div{border-left:1px solid var(--line)}.summary2 strong{font-size:23px;color:var(--ink);font-weight:600;line-height:1.15}.box2 .hint{font-size:13px;padding:7px 0;line-height:1.5}.summaryActions{padding:10px 0 15px}.r2 .summaryActions .link{padding:3px}.wide2{width:100%}
+.events2{max-height:170px;overflow:auto;margin-top:12px;scrollbar-width:thin}.event2{display:flex;gap:9px;align-items:start;padding:8px 0;color:var(--muted);font-size:12.5px;line-height:1.4}.event2 svg{width:16px;height:16px;color:var(--green);margin-top:1px}.r2 .end2{color:var(--muted);font-size:12px;margin-top:12px}
+dialog:has(.pop){width:min(585px,94vw);max-height:90vh}.pop{padding:26px}.pop p{font-size:14px}.pop .actions2{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}.pop label{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px}.pop input:not([type=checkbox]),.pop textarea,.pop select{width:100%;margin-top:6px;cursor:text}.pop .line2{border-bottom:1px solid var(--line);padding:11px 0;font-size:13px;line-height:1.5}.pop .line2 small{display:block;font-size:12px}.pop .line2 label{margin:0;flex-wrap:wrap}.pop .line2 label span:last-child{margin-left:auto}.pop .err{color:var(--warn);font-size:13px}.pop .call2{padding:12px 15px;background:var(--tint);border-radius:10px;margin:14px 0}.pop .two2{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px}.two2 label{margin:7px 0}
+dialog:has(.orig2){width:93vw;max-width:1370px;padding:20px}.orig2 img{width:100%;display:block;margin-top:15px}
+@media(max-width:1260px){.a{grid-template-columns:223px minmax(0,1fr)}.a aside{padding-inline:9px}.box2,.inner2{padding:15px}.inner2{padding-bottom:0}.layout2{gap:12px;grid-template-columns:minmax(0,1fr) 277px}.r2 .people{gap:13px}.people .chips{min-width:230px}.r2 h2{font-size:16px}.filter button{padding:8px}.sub2{padding-left:29px}.r2 .filter label input{font-size:12px}.r2 .project2{padding-inline:13px}.r2 .project2>button{font-size:13px}.r2 .summaryActions button{font-size:12px}}
+@media(max-width:1090px){.layout2{grid-template-columns:1fr}.side2{grid-template-columns:1fr 1fr}.scroll2{height:340px}.people .chips{min-width:50%}}
+@media(max-width:830px){.a{display:block}.r2 .head{flex-wrap:wrap}.r2 .filter{flex-wrap:wrap}.r2 .filter label{min-width:190px}.r2 .head{margin-top:0}.r2 .sub2{padding-left:16px}.project2 small{display:none}}
+@media(max-width:610px){.side2,.pop .two2{grid-template-columns:1fr}.people .chips{min-width:100%}.r2 .flex{flex-wrap:wrap}.r2 .con{flex-wrap:wrap}.r2 .con select{width:100%;flex:auto}.r2 button{white-space:normal}.pop{padding:18px}}
+.demoarea{padding:18px clamp(14px,3vw,48px) 42px}.demoarea .head{margin:19px 0 24px}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}.r2 .preview{display:flex;align-items:stretch;text-align:left;flex-direction:column;white-space:normal;padding:20px;gap:10px;border:1px solid var(--line);border-radius:16px;color:var(--ink)}.preview strong{font-size:18px;letter-spacing:-.4px}.preview p{font-weight:400;flex:1}.preview .top{display:flex;justify-content:space-between;color:var(--green)}.preview .top:last-child{margin-top:10px}.symbol{display:grid;place-items:center;border-radius:12px;background:var(--active);color:var(--green);width:42px;height:42px;flex:none}.r2 .symbol svg{width:23px;height:23px}.line,.field{display:flex;align-items:center;gap:11px;padding:12px 0;flex-wrap:wrap;font-size:14px}.line+.line{border-top:1px solid var(--line)}.line span{flex:1}.line button,.line>b:last-child{margin-left:auto}.line svg{width:20px}.line[hidden],[hidden]{display:none!important}.field{align-items:stretch;flex-direction:column;font-weight:600;gap:7px}.field select,.field input,.line input:not([type=checkbox]){background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px;font:14px Segoe UI;width:100%;min-width:0}.line input[type=email]{flex:1}.line input[type=number]{max-width:90px}.line input[type=checkbox]{width:17px;height:17px;accent-color:#087553}.demoarea h2{margin-bottom:10px}.note{background:var(--tint);padding:12px;border-radius:10px;margin:12px 0}.wide{width:100%;margin-top:9px}.danger{color:#d95353}.event2{margin:12px 0}.pop .flex{margin-top:20px;justify-content:flex-end;flex-wrap:wrap}.demoarea .side2{grid-template-columns:minmax(0,1fr)}.noite select{color-scheme:dark}@media(max-width:700px){.a .user{display:none}.demoarea .top{flex-wrap:wrap}.demoarea .layout2{grid-template-columns:minmax(0,1fr)}}</style><body><nav></nav><div id="app"></div><dialog></dialog><script>
+const data=[{"nome":"Criar usuários em lote","categoria":"Usuários","risco":"alto"},{"nome":"Gerenciar acessos de projetos","categoria":"Projetos e acessos","risco":"alto"},{"nome":"Incluir usuários em projetos PW Web","categoria":"PW Web / PWDM","risco":"alto"},{"nome":"Gerenciar participantes PWDM","categoria":"PW Web / PWDM","risco":"alto"},{"nome":"Gerenciar usuários inativos","categoria":"Usuários","risco":"critico"},{"nome":"Criar projetos no ProjectWise","categoria":"Projetos e acessos","risco":"alto"},{"nome":"Criar buscas salvas","categoria":"Projetos e acessos","risco":"medio"},{"nome":"Script Entrada de Documentos","categoria":"Rotinas do servidor","risco":"alto"},{"nome":"Movimenta Documentos Válidos","categoria":"Rotinas do servidor","risco":"critico"},{"nome":"Gera GRD para Unidade","categoria":"Rotinas do servidor","risco":"critico"},{"nome":"Copiar pasta local para o ProjectWise","categoria":"Documentos","risco":"alto"}];
+const paths=[
+'M9 5 2 12l7 7m6-14 7 7-7 7M14 3l-4 18',
+'M15 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0M2 21v-2q0-4 5-4h5m6-2v8m-4-4h8',
+'M5 10h14q2 0 2 2v8q0 2-2 2H5q-2 0-2-2v-8q0-2 2-2m2 0V7a5 5 0 0 1 10 0v3m-5 5v2',
+'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2q0-4 5-4h4q5 0 5 4v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6',
+'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2q0-4 5-4h4m3 2h8',
+'M2 18V6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2M9 14h6m-3-3v6',
+'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0m-2 6 6 6',
+'M4 3h11l5 5v13H4zM14 3v6h6m-8 2v7m-3-3 3 3 3-3',
+'M2 18V6q0-2 2-2h5l3 3h8q2 0 2 2v2M2 18q0 2 2 2h6m2-4h10m-4-4 4 4-4 4',
+'M5 3h10l4 4v14H5zM9 11h6m-6 4h6M14 3v5h5',
+'M9 8h11v13H9zM5 16H3V3h11v2',
+'M5 12h14m-6-6 6 6-6 6',
+'M12 3 2 21h20L12 3m0 7v4m0 3v.1',
+'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-4 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+'M5 5l14 14M5 19 19 5','M9 6l6 6-6 6','M3 12h4l3-8 4 16 3-8h4']
+const ic=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'
+const desc=['Valide a planilha e crie contas Bentley IMS no ProjectWise.','Consulte e altere acessos de usuários, grupos e listas.','Atribua funções e inclua usuários a partir de uma planilha.','Inclua, altere ou remova participantes de projetos PWDM.','Gere um relatório e desative ou exclua contas inativas.','Crie projetos manualmente ou importe uma planilha.','Adicione buscas padronizadas aos projetos selecionados.','Valide documentos recebidos e crie pastas de disciplina.','Copie documentos para as disciplinas e mova emissões anteriores para Superados.','Gere as guias semanais de remessa de documentos por unidade.','Importe arquivos de pastas locais ou de rede para o ProjectWise.']
+const cats=['Todas as rotinas','Documentos','Projetos e acessos','PW Web / PWDM','Rotinas do servidor','Usuários'],icons=[14,8,2,3,9,4],colors=['','#e6efff;color:#3268b9','#f0eaff;color:#7554bc','#def5f8;color:#167681','#fff0db;color:#a75c14','#def4e9;color:#087651'],dark=['','#233853;color:#a3c8fc','#372f50;color:#c7b3fb','#173c46;color:#80dbe6','#40372a;color:#ffd397','#1b4039;color:#9dedc0']
+data.forEach((r,i)=>{r.i=i;r.id=String(i+1).padStart(2,'0');r.cat=cats.indexOf(r.categoria);r.d=desc[i]})
+let mode=0,cat=0,q='',sel=8
+const $=s=>document.querySelector(s),app=$('#app'),modal=$('dialog')
+const art='<svg class="art" viewBox="0 0 500 180" preserveAspectRatio="none">'+Array.from({length:26},(_,i)=>'<path d="M-20 '+(100+i*5)+' C160 '+(300-i*8)+' 240 '+(-120+i*12)+' 530 '+(60+i*5)+'" stroke="hsl('+(148-i)+',75%,72%)" stroke-opacity="'+(.2+i*.018)+'" fill="none" stroke-width="1.25"/>').join('')+'</svg>'
+const logo='<div class="brand"><div class="logo">'+ic(0)+'</div>Central de Scripts</div>',user='<div class="user"><div class="avatar">PC</div><div>Peterson Caputti<small>Engenharia · ProjectWise</small></div></div>'
+const find='<label class="find">'+ic(7)+'<input id="search" placeholder="Buscar rotina por nome ou número" oninput="q=this.value;renderList()"><kbd>Ctrl F</kbd></label>'
+function tabs(){return cats.map((c,i)=>'<button class="'+(cat==i?'on':'')+'" onclick="cat='+i+';render()">'+(mode==0?ic(icons[i]):'')+(i?c:mode?'Todas':c)+'<span class="n">'+data.filter(r=>!i||r.cat==i).length+'</span></button>').join('')}
+let night=false
+try{night=localStorage.getItem("temaPrevias")==="escuro"}catch{}
+function toggleTheme(){
+night=!night
+try{localStorage.setItem("temaPrevias",night?"escuro":"claro")}catch{}
+render()
+}
+const moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z"/></svg>'
+function demo(t){openDialog('<div class="detail"><article><h2>'+t+'</h2><p>Prévia visual. Nenhum aplicativo será aberto e nenhum dado será alterado.</p></article></div>')}
+const ext='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg>'
+const admin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6"/></svg>'
+const ico2=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+const back2=ico2('M20 12H4m6-6-6 6 6 6'),ok2=ico2('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7'),folder2=ico2('M2 18V6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2'),filter2=ico2('M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z'),up2=ico2('M12 16V2M6 8l6-6 6 6M3 15v6h18v-6')
+
+const catalog=[{"nome":"Criar usuários em lote","categoria":"Usuários"},{"nome":"Gerenciar acessos de projetos","categoria":"Projetos e acessos"},{"nome":"Incluir usuários em projetos PW Web","categoria":"PW Web / PWDM"},{"nome":"Gerenciar participantes PWDM","categoria":"PW Web / PWDM"},{"nome":"Gerenciar usuários inativos","categoria":"Usuários"},{"nome":"Criar projetos no ProjectWise","categoria":"Projetos e acessos"},{"nome":"Criar buscas salvas","categoria":"Projetos e acessos"},{"nome":"Script Entrada de Documentos","categoria":"Rotinas do servidor"},{"nome":"Movimenta Documentos Válidos","categoria":"Rotinas do servidor"},{"nome":"Gera GRD para Unidade","categoria":"Rotinas do servidor"},{"nome":"Copiar pasta local para o ProjectWise","categoria":"Documentos"}]
+const num=i=>String(i).padStart(2,'0'),go=i=>location.hash=num(i)
+let n,seq=0
+function home(){go(0)}
+function settings(){demo('Configurações')}
+function render(){if($(".toggle"))$(".toggle").setAttribute("aria-checked",night);document.body.className=night?'noite':'light'}
+function openDialog(s){modal.innerHTML='<button class="close" onclick="modal.close()">'+ic(16)+'</button>'+s;modal.showModal()}
+function route(){
+ n=+location.hash.slice(1)
+ if(!Number.isInteger(n)||n<3||n>11)n=0
+ modal.close();seq++;render()
+ const page='access'
+ app.className='a'
+const homePage=page==='rotinas',access=page==='access'
+const toggle=`<button class="toggle" role="switch" aria-checked="${night}" onclick="toggleTheme()">${moon}Modo escuro<span class="track"></span></button>`
+app.innerHTML=`<aside>${logo}
+<div class="eyebrow">Central</div>
+<button class="${homePage||access?'on':''}" onclick="home()">${ic(14)}Rotinas<span class="n">9</span></button>
+<button class="${homePage||access?'':'on'}" onclick="settings()">${ic(15)}Configurações</button>
+<div class="eyebrow">Aplicativos</div>
+<button class="external" onclick="demo(this.innerText)">${ic(6)}ProjectWise Explorer${ext}</button>
+<button class="external" onclick="demo(this.innerText)">${admin}ProjectWise Administrator${ext}</button>
+<div class="bottom">${art}${toggle}<div class="foot"><span class="dot"></span>Prévia visual</div></div></aside>
+<main><header><button id="mobile" onclick="toggleTheme()">${moon}Tema</button><div class="crumb">ProjectWise / ${n?'Rotina '+num(n):'Engenharia'} · Prévia</div>${user}</header><section class="r2 demoarea">${n?routine():gallery()}</section></main>`
+ if(n)update()
+ window.scrollTo(0,0)
+}
+const brief=['Atribua funções aos usuários dos projetos do PW Web.','Inclua, altere ou exclua participantes dos projetos selecionados.','Consulte contas inativas e exporte o relatório antes de tomar uma decisão.','Confira a planilha e acompanhe a criação dos projetos.','Escolha as buscas que devem ficar disponíveis em cada projeto.','Valide documentos recebidos e prepare as pastas de disciplina.','Copie os documentos validados e arquive revisões anteriores em Superados.','Confira a geração semanal de GRDs e a importação de planilhas.','Reúna arquivos locais e de subpastas em uma única pasta do ProjectWise.']
+function gallery(){return `<div class="head"><h1>Prévias das rotinas</h1><p>Escolha uma tela para explorar. Os dados são fictícios e nenhuma ação altera o ProjectWise.</p></div><div class="gallery">${catalog.slice(2).map((r,i)=>`<button class="box2 preview" onclick="go(${i+3})"><span class="top"><i class="symbol">${ic(i+3)}</i><b>${num(i+3)}</b></span><strong>${r.nome}</strong><p>${brief[i]}</p><span class="top">${r.categoria} ${ic(12)}</span></button>`).join('')}</div>`}
+const box=(i,t,s)=>`<section class="box2"><h2><i>${i}</i>${t}</h2>${s}</section>`
+const select=(t,id,s)=>`<label class="field">${t}<select id="${id}">${s.split('|').map(x=>`<option>${x}</option>`).join('')}</select></label>`
+const list=(id,s,k=2)=>`<div id="${id}">${s.split('|').map((x,i)=>`<label class="line"><input type="checkbox" ${i<k?'checked':''}>${x}</label>`).join('')}</div>`
+const rows=a=>a.map(([x,y])=>`<div class="line"><span>${x}</span><b>${y}</b></div>`).join('')
+const file=(a,b)=>`<div class="line">${up2}<b>${a}</b><button class="alt2" onclick="this.previousElementSibling.textContent=this.previousElementSibling.textContent==='${a}'?'${b}':'${a}';update()">Trocar</button></div>`
+const projects=()=>box(1,'Projetos',select('Concessão','unit','Vale|Serra|Litoral')+list('projects','Duplicação da pista norte|Recuperação do pavimento|Passarela de pedestres'))
+const people=()=>select('Origem dos usuários','origin','Individual|Planilha Excel')+`<div id="single" class="line">${ic(1)}<input type="email" required value="ana@example.invalid" aria-label="E-mail"></div><div id="batch">${file('Equipe.xlsx','Equipe_B.xlsx')}</div>`
+const flows=[
+[['Validar documentos','Conferir os documentos recebidos e atualizar seus estados.'],['Preparar pastas','Criar as pastas de disciplina que estiverem faltando.']],
+[['Copiar documentos','Enviar os documentos validados às pastas de disciplina.'],['Arquivar revisões','Mover as versões anteriores para Superados.'],['Atualizar estados','Registrar a movimentação no ProjectWise.']],
+[['Gerar GRDs','Preparar a entrega semanal por unidade.'],['Organizar pastas','Criar as pastas de GRD necessárias.'],['Importar planilhas','Adicionar as planilhas geradas ao ProjectWise.']]]
+function content(){
+switch(n){
+case 3:return projects()+box(2,'Usuários e funções',people()+list('roles','Project Member|Project Administrator|Owner',1))
+case 4:return projects()+box(2,'Participantes',select('Ação','action','Incluir|Alterar|Excluir')+people()+`<div id="profile">${select('Função PWDM','role','Participante|PWDM Administrator')}</div>`)
+case 5:return box(1,'Critérios da consulta',`<div class="line">Dias sem acesso<input type="number" min="1" value="90" id="days"><button class="alt2" onclick="queryUsers()">Consultar usuários</button></div><p>Inclui contas já desabilitadas.</p>`)+box(2,'Resultado',`<div id="result"></div>`+file('Inativos.xlsx','Relatório.xlsx')+`<button class="link" onclick="demo('Exportar relatório')">Exportar relatório ${up2}</button>`)
+case 6:return box(1,'Planilha de projetos',file('Projetos.xlsx','Projetos_B.xlsx'))+box(2,'Projetos para criação',rows([['VAL-101 · Duplicação da pista norte','Vale'],['VAL-102 · Passarela de pedestres','Vale'],['SER-201 · Drenagem da marginal','Serra']]))
+case 7:return projects()+box(2,'Buscas salvas',`<div class="flex"><button class="link" onclick="choose(2)">Padrão</button><button class="link" onclick="choose(99)">Todas</button></div>`+list('searches','Em análise da Engenharia|Em análise Específica|Enviado para a Unidade|Não Validada pelo Sistema|Enviado ao Poder Concedente|Emitido pela Engenharia'))
+case 11:return box(1,'Pasta de origem',file('Engenharia / Entregas','Rede / Entregas')+`<p>Inclui os arquivos das subpastas.</p>`)+box(2,'Destino no ProjectWise',select('Pasta única de destino','dest','Vale / VAL-101 / Recebidos|Serra / SER-201 / Recebidos')+rows([['Projeto.pdf','Projeto.pdf'],['Civil / Projeto.pdf','Projeto_1.pdf'],['Civil / Memorial.docx','Memorial.docx']])+`<p>Os arquivos repetidos recebem um novo nome. A estrutura de pastas não é recriada.</p>`)
+default:return box(1,'Execução manual',rows([['Origem','Rotina do servidor'],['Frequência habitual',n===10?'Segunda-feira · 08h':'Automática']]))+box(2,'Etapas do processamento',flows[n-8].map(([a,b],i)=>`<div class="line"><i class="symbol">${ic([8,9,10][i])}</i><span><b>${a}</b><p>${b}</p></span></div>`).join(''))
+}}
+function routine(){
+return `<div class="top flex"><button class="link" onclick="home()">${back2} Todas as prévias</button><div class="flex"><button onclick="go(${n===3?11:n-1})">‹ Anterior</button>${num(n)} / 11<button onclick="go(${n===11?3:n+1})">Próxima ›</button></div></div><div class="head"><h1>${catalog[n-1].nome}</h1><p>${brief[n-3]}</p></div><div class="layout2"><div class="side2" id="inputs" oninput="update()">${content()}</div><div class="side2">${box(3,n===5?'Ações sobre elegíveis':'Resumo',`<div id="summary"></div><p class="note" id="note"></p>${n===5?'<label class="line"><input id="allow" type="checkbox" onchange="update()">Permitir exclusão definitiva</label><button class="danger" id="del" onclick="review(true)">Excluir elegíveis</button>':''}${n===10?'<button class="alt2 wide" onclick="simulate(true)">Simular</button>':''}<button class="go wide" id="start" onclick="review()"></button>`)}<section class="box2"><h2>Acompanhamento ${ic(18)}</h2><div id="log" aria-live="polite"></div></section></div></div>`
+}
+let eligible=0
+function queryUsers(){
+let days=Number($('#days').value)
+if(days<1)return
+let users=[['Ana Freitas',162],['Bruno Lima',104]].filter(x=>x[1]>=days)
+eligible=users.length
+$('#result').innerHTML=rows([...users.map(([a,b])=>[a,b+' dias']),['Carla Dias','Desabilitada']])
+$('#result').dataset.days=days;update()
+}
+function choose(k){document.querySelectorAll('#searches input').forEach((x,i)=>x.checked=i<k);update()}
+function update(){
+seq++
+const count=id=>document.querySelectorAll('#'+id+' :checked').length,val=id=>$('#'+id)?.value
+let a=[],note='Confira a seleção antes de confirmar.',label=['Revisar inclusão','Revisar participantes','Desativar elegíveis','Criar projetos','Criar buscas','Iniciar rotina','Iniciar rotina','Gerar GRDs','Copiar arquivos'][n-3],disabled=false
+if(n===5){
+if(!$('#result').dataset.days)return queryUsers()
+disabled=!eligible||val('days')!==$('#result').dataset.days
+$('#del').disabled=disabled||!$('#allow').checked
+a=[['Contas encontradas',eligible+1],['Elegíveis',eligible]]
+note=val('days')!==$('#result').dataset.days?'Atualize a consulta.':'Para excluir, digite EXCLUIR e confirme novamente.'
+}
+if([3,4,7].includes(n)){
+a=[['Concessão',val('unit')],['Projetos',count('projects')]]
+disabled=!count('projects')
+if(n===7){a.push(['Buscas',count('searches')]);disabled||=!count('searches');note='Buscas existentes serão ignoradas.'}
+else{
+let batch=val('origin')!=='Individual'
+$('#single').hidden=batch;$('#batch').hidden=!batch
+a.push(['Usuários',batch?3:1])
+disabled||=!batch&&!$('#single input').checkValidity()
+if(n===3){a.push(['Funções',count('roles')]);disabled||=!count('roles');if($('#roles label:last-child input').checked)note='Owner exige confirmação adicional.'}
+else{$('#profile').hidden=val('action')==='Excluir';a.push(['Ação',val('action')]);if(!$('#profile').hidden)a.push(['Função',val('role')])}
+}}
+if(n===6)a=[['Projetos',3],['Concessões',2]]
+if(n===11)a=[['Arquivos',3],['Nomes repetidos',1]]
+if(n>=8&&n<=10){a=[['Etapas',flows[n-8].length],['Modo','Manual']];note=['Altera estados e pode criar pastas.','Pode mover revisões anteriores para Superados.','Simule antes de gerar as GRDs.'][n-8]}
+$('#summary').innerHTML=rows(a);$('#note').textContent=note;$('#start').textContent=label;$('#start').disabled=disabled
+$('#log').innerHTML=`<div class="event2">${ok2} Prévia com dados fictícios</div><p>Aguardando confirmação.</p>`
+}
+function review(del=false){
+const title=del?'Excluir elegíveis':$('#start').textContent
+let owner=n===3&&$('#roles label:last-child input').checked
+openDialog(`<div class="pop"><h2>${title}</h2>${$('#summary').innerHTML}<p>Simulação visual. Nenhum dado será alterado.</p>${del?'<label class="field">Digite EXCLUIR<input oninput="document.querySelector(\'#confirm\').disabled=this.value!==\'EXCLUIR\'"></label>':owner?'<label class="line"><input type="checkbox" onchange="document.querySelector(\'#confirm\').disabled=!this.checked">Confirmo a função Owner</label>':''}<div class="flex"><button onclick="modal.close()">Cancelar</button><button class="go" id="confirm" ${del||owner?'disabled':''} onclick="modal.close();simulate(false)">Confirmar simulação</button></div></div>`)
+}
+function simulate(dry){
+const id=++seq,steps=flows[n-8]?.map(x=>x[0])||['Conferir dados','Processar seleção']
+let i=0
+function tick(){if(id!==seq)return
+$('#log').innerHTML=steps.slice(0,i+1).map(s=>`<div class="event2">${ok2}${s}</div>`).join('')+(i===steps.length?`<p>${dry?'Conferência':'Simulação'} concluída. Nenhum dado alterado.</p>`:`<button class="link" onclick="update()">Cancelar execução</button>`)
+if(i++<steps.length)setTimeout(tick,650)}
+tick()
+}
+window.onhashchange=route;route()
+</script></body></html>

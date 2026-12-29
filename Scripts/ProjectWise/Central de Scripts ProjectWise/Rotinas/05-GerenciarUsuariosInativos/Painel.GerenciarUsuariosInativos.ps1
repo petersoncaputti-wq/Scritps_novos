@@ -68,6 +68,7 @@ $form.Add_FormClosing({
 })
 $script:CentralHostControl.Controls.Add($form)
 $form.Show()
+if ($env:PW_CENTRAL_MODE -eq 'IMS') { Conectar-ProjectWise }
 '@
     $source = [regex]::Replace($source, $endPattern, $integratedEnd.TrimEnd())
     $runner = [scriptblock]::Create($source)

@@ -234,13 +234,15 @@ function Open-IntegratedRoutine {
                 . $panelScript
                 $backAction = {
                     if ($script:ActivePanel) {
-                        $form.Controls.Remove($script:ActivePanel)
+                        $script:HomeHost.Controls.Remove($script:ActivePanel)
                         $script:ActivePanel.Dispose()
                         $script:ActivePanel = $null
                     }
+                    $layout.Visible = $true
                     $form.Text = 'Central de Scripts'
                 }
-                $script:ActivePanel = New-CriarUsuariosLotePanel -Parent $form -CentralRoot $script:ExecutorRoot -OnBack $backAction
+                $script:ActivePanel = New-CriarUsuariosLotePanel -Parent $script:HomeHost -CentralRoot $script:ExecutorRoot -OnBack $backAction
+                $layout.Visible = $false
                 $form.Text = 'Central de Scripts - Criar usuários em lote'
                 Write-ExecutorLog "PAINEL INTEGRADO | $($Item.id)"
             }
@@ -260,14 +262,17 @@ function Open-IntegratedRoutine {
                 $hostPanel = New-Object System.Windows.Forms.Panel
                 $hostPanel.Dock = 'Fill'
                 $hostPanel.BackColor = [System.Drawing.Color]::FromArgb(245, 247, 250)
-                $form.Controls.Add($hostPanel)
+                $hostPanel.Name = 'GerenciarAcessos'
+                $script:HomeHost.Controls.Add($hostPanel)
+                $layout.Visible = $false
                 $hostPanel.BringToFront()
                 $backAction = {
                     if ($script:ActivePanel) {
-                        $form.Controls.Remove($script:ActivePanel)
+                        $script:HomeHost.Controls.Remove($script:ActivePanel)
                         $script:ActivePanel.Dispose()
                         $script:ActivePanel = $null
                     }
+                    $layout.Visible = $true
                     $form.Text = 'Central de Scripts'
                 }
                 $script:ActivePanel = $hostPanel
@@ -277,10 +282,11 @@ function Open-IntegratedRoutine {
             }
             catch {
                 if ($hostPanel) {
-                    $form.Controls.Remove($hostPanel)
+                    $script:HomeHost.Controls.Remove($hostPanel)
                     $hostPanel.Dispose()
                 }
                 $script:ActivePanel = $null
+                $layout.Visible = $true
                 Write-ExecutorLog "ERRO PAINEL | $($Item.id) | $($_.Exception.Message)"
                 Show-Message -Text "Não foi possível abrir o painel integrado:`r`n`r`n$($_.Exception.Message)" -Icon Error
             }
@@ -527,6 +533,7 @@ function Get-RoutineLogsPath {
 function Update-Details {
     $item = $script:SelectedScript
     $temItem = $null -ne $item
+    $layout.RowStyles[3].Height = if ($temItem) { 66 } else { 0 }
     $script:RunButton.Enabled = $temItem
     $script:LogsButton.Enabled = $temItem
     $script:MoreButton.Enabled = $temItem
@@ -555,7 +562,7 @@ function Update-CardWidths {
     if (-not $script:CardsPanel) { return }
     $util = $script:CardsPanel.ClientSize.Width - $script:CardsPanel.Padding.Horizontal - 2
     if ($script:CardsPanel.VerticalScroll.Visible) { $util -= 2 }
-    $colunas = if ($util -ge 760) { 2 } else { 1 }
+    $colunas = if ($util -ge 1010) { 3 } elseif ($util -ge 656) { 2 } else { 1 }
     $margem = 12
     $largura = [Math]::Max(300, [int][Math]::Floor(($util - ($colunas * $margem)) / $colunas))
     $script:CardsPanel.SuspendLayout()
@@ -580,9 +587,9 @@ function Select-ScriptCard {
     }
     $Card.Tag.Selecionado = $true
     $Card.Invalidate()
-    $script:CardsPanel.ScrollControlIntoView($Card)
     $script:SelectedScript = $Item
     Update-Details
+    $script:CardsPanel.ScrollControlIntoView($Card)
 }
 
 function Move-CardSelection {
@@ -596,91 +603,12 @@ function Move-CardSelection {
     Select-ScriptCard -Item $cards[$novo].Tag.Item -Card $cards[$novo]
 }
 
-# --- Desenho do cartao (tudo pintado, para cantos e selos suaves) ---
-$script:CardPaint = {
-    param($ctl, $e)
-    $g = $e.Graphics
-    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
-    $estado = $ctl.Tag
-    $item = $estado.Item
-    $T = $script:Tema
-    $F = $script:Fontes
-
-    $g.Clear($script:CardsPanel.BackColor)
-    $r = New-Object System.Drawing.RectangleF(0.5, 0.5, ($ctl.Width - 1.5), ($ctl.Height - 1.5))
-    $path = New-TemaRetanguloArredondado -R $r -Raio 8
-    $fundo = New-Object System.Drawing.SolidBrush($T.Camada)
-    $corBorda = if ($estado.Selecionado) { $T.VerdeMedio } elseif ($estado.Hover) { $T.ContornoForte } else { $T.Contorno }
-    $espessura = if ($estado.Selecionado) { 2 } else { 1 }
-    $borda = New-Object System.Drawing.Pen($corBorda, $espessura)
-    $g.FillPath($fundo, $path)
-    $g.DrawPath($borda, $path)
-    $fundo.Dispose(); $borda.Dispose(); $path.Dispose()
-
-    # Icone dentro da forma "janela para o mundo"
-    $corJanela = if ($estado.Selecionado) { $T.VerdeMedio } else { $T.VerdeSuave }
-    $corGlifo = if ($estado.Selecionado) { [System.Drawing.Color]::White } else { $T.VerdeEscuro }
-    Draw-TemaJanela -G $g -R (New-Object System.Drawing.RectangleF(16, 16, 50, 44)) -Cor $corJanela
-    $glifo = if ($item.icone) { [string][char][Convert]::ToInt32([string]$item.icone, 16) } else { [string][char]0xE7C3 }
-    $flagsCentro = [System.Windows.Forms.TextFormatFlags]'HorizontalCenter,VerticalCenter,NoPadding'
-    [System.Windows.Forms.TextRenderer]::DrawText($g, $glifo, $F.Icone, (New-Object System.Drawing.Rectangle(22, 22, 44, 38)), $corGlifo, $flagsCentro)
-
-    # Textos
-    $x = 82
-    $larguraTexto = $ctl.Width - $x - 16
-    $numero = Get-RoutineNumber -Item $item
-    $flagsLinha = [System.Windows.Forms.TextFormatFlags]'NoPadding,SingleLine,EndEllipsis'
-    $tamNum = [System.Windows.Forms.TextRenderer]::MeasureText($g, $numero, $F.Legenda, (New-Object System.Drawing.Size(200, 40)), $flagsLinha)
-    [System.Windows.Forms.TextRenderer]::DrawText($g, $numero, $F.Legenda, (New-Object System.Drawing.Point(($ctl.Width - 16 - $tamNum.Width), 18)), $T.TextoSuave, $flagsLinha)
-    [System.Windows.Forms.TextRenderer]::DrawText($g, [string]$item.nome, $F.CardTitulo, (New-Object System.Drawing.Rectangle($x, 15, ($larguraTexto - $tamNum.Width - 8), 24)), $T.Texto, $flagsLinha)
-    $flagsDesc = [System.Windows.Forms.TextFormatFlags]'NoPadding,WordBreak,EndEllipsis'
-    [System.Windows.Forms.TextRenderer]::DrawText($g, [string]$item.descricao, $F.Texto, (New-Object System.Drawing.Rectangle($x, 41, $larguraTexto, 36)), $T.TextoSuave, $flagsDesc)
-
-    # Selos
-    $sx = $x
-    $sy = $ctl.Height - 31
-    $sx += 6 + (Draw-TemaSelo -G $g -Texto ([string]$item.categoria) -Fonte $F.Legenda -X $sx -Y $sy -Fundo $T.Fundo -Cor $T.TextoSuave)
-    switch ([string]$item.risco) {
-        'critico' { $sx += 6 + (Draw-TemaSelo -G $g -Texto 'Crítica' -Fonte $F.LegendaForte -X $sx -Y $sy -Fundo $T.CriticoSuave -Cor $T.Critico -Ponto) }
-        'alto'    { $sx += 6 + (Draw-TemaSelo -G $g -Texto 'Pede confirmação' -Fonte $F.Legenda -X $sx -Y $sy -Fundo $T.Fundo -Cor $T.TextoSuave) }
-    }
-    if ([string]$item.modo -eq 'em_migracao') {
-        [void](Draw-TemaSelo -G $g -Texto 'Em migração' -Fonte $F.Legenda -X $sx -Y $sy -Fundo $T.AtencaoSuave -Cor $T.Atencao -Ponto)
-    }
-}
-
 $script:CardMouseEnter = { $this.Tag.Hover = $true; $this.Invalidate() }
 $script:CardMouseLeave = { $this.Tag.Hover = $false; $this.Invalidate() }
 $script:CardClick = { Select-ScriptCard -Item $this.Tag.Item -Card $this; $this.Focus() }
 $script:CardDoubleClick = {
     Select-ScriptCard -Item $this.Tag.Item -Card $this
     Invoke-SelectedRoutine
-}
-
-# --- Filtros de categoria em formato de pilula ---
-$script:PillPaint = {
-    param($ctl, $e)
-    $g = $e.Graphics
-    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $T = $script:Tema
-    $ativo = $ctl.Tag.Categoria -eq $script:CategoriaAtual
-    $g.Clear($ctl.Parent.BackColor)
-    $r = New-Object System.Drawing.RectangleF(0.5, 0.5, ($ctl.Width - 1.5), ($ctl.Height - 1.5))
-    $path = New-TemaRetanguloArredondado -R $r -Raio (($ctl.Height - 1) / 2)
-    if ($ativo) {
-        $b = New-Object System.Drawing.SolidBrush($T.VerdeEscuro); $g.FillPath($b, $path); $b.Dispose()
-        $corTexto = [System.Drawing.Color]::White
-    }
-    else {
-        $corFundo = if ($ctl.Tag.Hover) { $T.VerdeSuave } else { $T.Camada }
-        $b = New-Object System.Drawing.SolidBrush($corFundo); $g.FillPath($b, $path); $b.Dispose()
-        $p = New-Object System.Drawing.Pen($T.Contorno); $g.DrawPath($p, $path); $p.Dispose()
-        $corTexto = $T.Texto
-    }
-    $path.Dispose()
-    $flags = [System.Windows.Forms.TextFormatFlags]'HorizontalCenter,VerticalCenter,NoPadding,SingleLine'
-    [System.Windows.Forms.TextRenderer]::DrawText($g, $ctl.Tag.Texto, $script:Fontes.Pilula, $ctl.ClientRectangle, $corTexto, $flags)
 }
 
 function New-CategoryPill {
@@ -708,6 +636,7 @@ function Update-ScriptList {
     $category = $script:CategoriaAtual
     $anterior = if ($script:SelectedScript) { [string]$script:SelectedScript.id } else { $null }
 
+    $script:CardsPanel.AutoScrollPosition = [Drawing.Point]::Empty
     $script:CardsPanel.SuspendLayout()
     foreach ($oldCard in @($script:CardControls)) {
         $script:CardsPanel.Controls.Remove($oldCard)
@@ -718,13 +647,13 @@ function Update-ScriptList {
 
     $filtered = @($script:Catalog | Where-Object {
         ([string]::IsNullOrWhiteSpace($category) -or $_.categoria -eq $category) -and
-        ([string]::IsNullOrWhiteSpace($search) -or $_.nome -like "*$search*" -or $_.descricao -like "*$search*" -or $_.categoria -like "*$search*")
+        ([string]::IsNullOrWhiteSpace($search) -or "$((Get-RoutineNumber $_)) $($_.nome) $($_.descricao) $($_.categoria)".IndexOf($search, [StringComparison]::CurrentCultureIgnoreCase) -ge 0)
     } | Sort-Object ordem, nome)
 
     foreach ($item in $filtered) {
         $card = New-Object System.Windows.Forms.Panel
         Enable-TemaBufferDuplo -Controle $card
-        $card.Height = 116
+        $card.Height = 148
         $card.Width = 320
         $card.Margin = New-Object System.Windows.Forms.Padding(0, 0, 12, 12)
         $card.Cursor = [System.Windows.Forms.Cursors]::Hand
@@ -749,7 +678,9 @@ function Update-ScriptList {
 
     $reselecionar = @($script:CardControls | Where-Object { [string]$_.Tag.Item.id -eq $anterior } | Select-Object -First 1)
     if ($reselecionar.Count -gt 0) { Select-ScriptCard -Item $reselecionar[0].Tag.Item -Card $reselecionar[0] } else { Update-Details }
-    $script:StatusLabel.Text = if ($filtered.Count -eq 1) { '1 rotina' } else { "$($filtered.Count) rotinas" }
+    $header.Tag = $filtered.Count
+    $header.Invalidate()
+    if (!$script:SelectedScript) { $script:StatusLabel.Text = 'Selecione um cartão para ver as ações. Duplo clique ou Enter abre a rotina.   ' }
 }
 
 
@@ -784,7 +715,7 @@ $script:CategoryPills = @()
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Central de Scripts'
 $form.StartPosition = 'CenterScreen'
-$form.Size = New-Object System.Drawing.Size(1180, 760)
+$form.Size = New-Object System.Drawing.Size(1460, 920)
 # Minimo suficiente para as telas das rotinas (as maiores pedem ~1000x640 de area util).
 $form.MinimumSize = New-Object System.Drawing.Size(1040, 700)
 $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
@@ -797,6 +728,9 @@ if (Test-Path -LiteralPath $iconePath) {
     try { $form.Icon = New-Object System.Drawing.Icon($iconePath) } catch { }
 }
 Set-TemaJanela -Form $form
+$form.Size = [Drawing.Size]::new([Math]::Min(1460,[Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Width), [Math]::Min(920,[Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height))
+. (Join-Path $PSScriptRoot 'Inicio.ps1')
+$form.SuspendLayout()
 
 $layout = New-Object System.Windows.Forms.TableLayoutPanel
 $layout.Dock = 'Fill'
@@ -806,145 +740,22 @@ $layout.BackColor = $T.Fundo
 $layout.ColumnCount = 1
 $layout.RowCount = 5
 [void]$layout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 68)))   # cabecalho
-[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 64)))   # busca e filtros
+[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 104)))   # cabecalho
+[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 44)))   # busca e filtros
 [void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))   # cartoes
-[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 68)))   # acoes
+[void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 0)))   # acoes
 [void]$layout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 26)))   # status
-$form.Controls.Add($layout)
-
-# ---------------- Cabecalho ----------------
-$header = New-Object System.Windows.Forms.TableLayoutPanel
-$header.Dock = 'Fill'
-$header.Margin = New-Object System.Windows.Forms.Padding(0)
-$header.Padding = New-Object System.Windows.Forms.Padding(20, 0, 24, 0)
-$header.BackColor = $T.Camada
-$header.ColumnCount = 3
-$header.RowCount = 1
-[void]$header.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Absolute, 52)))
-[void]$header.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-[void]$header.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Absolute, 130)))
-[void]$header.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-$header.Add_Paint({
-    param($ctl, $e)
-    $p = New-Object System.Drawing.Pen($script:Tema.Contorno)
-    $e.Graphics.DrawLine($p, 0, ($ctl.Height - 1), $ctl.Width, ($ctl.Height - 1))
-    $p.Dispose()
-})
-$layout.Controls.Add($header, 0, 0)
-
-$appIcon = New-Object System.Windows.Forms.PictureBox
-$appIcon.Size = New-Object System.Drawing.Size(40, 40)
-$appIcon.Anchor = 'Left'
-$appIcon.Margin = New-Object System.Windows.Forms.Padding(0)
-$appIcon.SizeMode = 'Zoom'
-$appIcon.AccessibleName = 'Ícone da Central de Scripts'
-# Usa o PNG v1 (transparencia limpa; o v2 tem halo magenta) reduzido em alta qualidade.
-$iconeOrigem = Get-UiImage -Path (Join-Path $script:ExecutorRoot 'CentralScripts-Icone.png')
-if ($iconeOrigem) {
-    $iconeReduzido = New-Object System.Drawing.Bitmap(80, 80)
-    $gIcone = [System.Drawing.Graphics]::FromImage($iconeReduzido)
-    $gIcone.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    $gIcone.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $gIcone.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-    $gIcone.DrawImage($iconeOrigem, 0, 0, 80, 80)
-    $gIcone.Dispose()
-    $script:LogoImages += $iconeReduzido
-    $appIcon.Image = $iconeReduzido
-}
-$header.Controls.Add($appIcon, 0, 0)
-
-$headerText = New-Object System.Windows.Forms.FlowLayoutPanel
-$headerText.FlowDirection = 'TopDown'
-$headerText.WrapContents = $false
-$headerText.AutoSize = $true
-$headerText.Anchor = 'Left'
-$headerText.Margin = New-Object System.Windows.Forms.Padding(4, 0, 0, 0)
-$header.Controls.Add($headerText, 1, 0)
-
-$title = New-Object System.Windows.Forms.Label
-$title.Text = 'Central de Scripts'
-$title.Font = $script:Fontes.Titulo
-$title.ForeColor = $T.VerdeEscuro
-$title.AutoSize = $true
-$title.Margin = New-Object System.Windows.Forms.Padding(0)
-$headerText.Controls.Add($title)
-
-$subtitle = New-Object System.Windows.Forms.Label
-$subtitle.Text = 'Rotinas ProjectWise · Engenharia'
-$subtitle.Font = $script:Fontes.Marca
-$subtitle.ForeColor = $T.TextoSuave
-$subtitle.AutoSize = $true
-$subtitle.Margin = New-Object System.Windows.Forms.Padding(1, 0, 0, 0)
-$headerText.Controls.Add($subtitle)
-
-$ecorodoviasLogo = New-Object System.Windows.Forms.PictureBox
-$ecorodoviasLogo.Size = New-Object System.Drawing.Size(124, 40)
-$ecorodoviasLogo.Anchor = 'Right'
-$ecorodoviasLogo.Margin = New-Object System.Windows.Forms.Padding(0)
-$ecorodoviasLogo.SizeMode = 'Zoom'
-$ecorodoviasLogo.AccessibleName = 'Logotipo EcoRodovias'
-$ecorodoviasLogo.Image = Get-UiImage -Path (Join-Path $script:ExecutorRoot 'Ecorodovias_Logo.png')
-$header.Controls.Add($ecorodoviasLogo, 2, 0)
-
-# ---------------- Busca e filtros ----------------
-$filters = New-Object System.Windows.Forms.FlowLayoutPanel
-$filters.Dock = 'Fill'
-$filters.WrapContents = $false
-$filters.Margin = New-Object System.Windows.Forms.Padding(0)
-$filters.Padding = New-Object System.Windows.Forms.Padding(20, 16, 20, 0)
-$filters.BackColor = $T.Fundo
-$layout.Controls.Add($filters, 0, 1)
-
-$searchHost = New-Object System.Windows.Forms.Panel
-Enable-TemaBufferDuplo -Controle $searchHost
-$searchHost.Size = New-Object System.Drawing.Size(320, 32)
-$searchHost.Margin = New-Object System.Windows.Forms.Padding(0, 0, 18, 0)
-$searchHost.BackColor = $T.Fundo
-$searchHost.Add_Paint({
-    param($ctl, $e)
-    $g = $e.Graphics
-    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $r = New-Object System.Drawing.RectangleF(0.5, 0.5, ($ctl.Width - 1.5), ($ctl.Height - 1.5))
-    $path = New-TemaRetanguloArredondado -R $r -Raio 6
-    $b = New-Object System.Drawing.SolidBrush($script:Tema.Camada); $g.FillPath($b, $path); $b.Dispose()
-    $foco = $script:SearchBox -and $script:SearchBox.Focused
-    $cor = if ($foco) { $script:Tema.VerdeMedio } else { $script:Tema.Contorno }
-    $p = New-Object System.Drawing.Pen($cor, $(if ($foco) { 1.5 } else { 1 })); $g.DrawPath($p, $path); $p.Dispose(); $path.Dispose()
-    $flags = [System.Windows.Forms.TextFormatFlags]'VerticalCenter,NoPadding'
-    [System.Windows.Forms.TextRenderer]::DrawText($g, [string][char]0xE721, $script:Fontes.IconeBusca, (New-Object System.Drawing.Rectangle(11, 0, 20, $ctl.Height)), $script:Tema.TextoSuave, $flags)
-})
-$searchHost.Add_Click({ $script:SearchBox.Focus() })
-$filters.Controls.Add($searchHost)
-
-$script:SearchBox = New-Object System.Windows.Forms.TextBox
-$script:SearchBox.BorderStyle = 'None'
-$script:SearchBox.Font = $script:Fontes.Texto
-$script:SearchBox.BackColor = $T.Camada
-$script:SearchBox.ForeColor = $T.Texto
-$script:SearchBox.Location = New-Object System.Drawing.Point(34, 8)
-$script:SearchBox.Width = 276
-$script:SearchBox.Anchor = 'Left,Right,Top'
-Set-TemaTextoExemplo -Caixa $script:SearchBox -Texto 'Buscar rotina (Ctrl+F)'
-$script:SearchBox.Add_GotFocus({ $searchHost.Invalidate() })
-$script:SearchBox.Add_LostFocus({ $searchHost.Invalidate() })
-$searchHost.Controls.Add($script:SearchBox)
-
+New-HomeNavigation
+$script:HomeHost.Controls.Add($layout)
+New-HomeHeader
 $categorias = @($script:Catalog | Group-Object categoria | Sort-Object Name)
 $script:CategoryPills += New-CategoryPill -Categoria '' -Texto "Todas  $($script:Catalog.Count)"
 foreach ($grupo in $categorias) {
     $script:CategoryPills += New-CategoryPill -Categoria $grupo.Name -Texto "$($grupo.Name)  $($grupo.Count)"
 }
 foreach ($pill in $script:CategoryPills) { $filters.Controls.Add($pill) }
-
-# Em janelas estreitas a busca encolhe para os filtros continuarem visiveis.
-$filters.Add_Resize({
-    $larguraFiltros = 0
-    foreach ($p in $script:CategoryPills) { $larguraFiltros += $p.Width + $p.Margin.Horizontal }
-    $disponivel = $this.ClientSize.Width - $this.Padding.Horizontal - $larguraFiltros - $searchHost.Margin.Horizontal - 4
-    $searchHost.Width = [Math]::Max(180, [Math]::Min(320, $disponivel))
-    $script:SearchBox.Width = $searchHost.Width - 44
-})
+$filters.Add_Resize({ Resize-HomeTabs })
+Resize-HomeTabs
 
 # ---------------- Cartoes ----------------
 $cardsHost = New-Object System.Windows.Forms.Panel
@@ -1063,14 +874,16 @@ $statusStrip.BackColor = $T.Fundo
 $statusStrip.Font = $script:Fontes.Legenda
 $script:StatusLabel = New-Object System.Windows.Forms.ToolStripStatusLabel
 $script:StatusLabel.Spring = $true
-$script:StatusLabel.TextAlign = 'MiddleLeft'
+$script:StatusLabel.TextAlign = 'MiddleRight'
 $script:StatusLabel.ForeColor = $T.TextoSuave
-$script:EnvLabel = New-Object System.Windows.Forms.ToolStripStatusLabel
-$script:EnvLabel.ForeColor = $T.TextoSuave
-$script:EnvLabel.Text = 'Verificando ambiente...'
 [void]$statusStrip.Items.Add($script:StatusLabel)
-[void]$statusStrip.Items.Add($script:EnvLabel)
+
+. (Join-Path $PSScriptRoot 'ConfiguracaoPW.ps1')
 $layout.Controls.Add($statusStrip, 0, 4)
+
+New-HomePreferences
+Set-HomeColors
+$form.ResumeLayout($true)
 
 # ---------------- Eventos ----------------
 $script:SearchBox.Add_TextChanged({ Update-ScriptList })
@@ -1096,14 +909,14 @@ $menuCentralLogs.Add_Click({
 
 $form.Add_KeyDown({
     param($ctl, $e)
-    if ($script:ActivePanel) { return }   # rotina aberta: teclado e da rotina
+    if ($script:ActivePanel -or $script:Prefs.Visible) { return }
     if ($e.Control -and $e.KeyCode -eq 'F') {
         $script:SearchBox.Focus(); $script:SearchBox.SelectAll(); $e.SuppressKeyPress = $true
     }
     elseif ($e.KeyCode -eq 'Escape' -and $script:SearchBox.Text) {
         $script:SearchBox.Clear(); $e.SuppressKeyPress = $true
     }
-    elseif ($e.KeyCode -eq 'Enter') {
+    elseif ($e.KeyCode -eq 'Enter' -and $form.ActiveControl -isnot [Windows.Forms.Button]) {
         if (-not $script:SelectedScript -and $script:CardControls.Count -eq 1) {
             Select-ScriptCard -Item $script:CardControls[0].Tag.Item -Card $script:CardControls[0]
         }
@@ -1119,6 +932,8 @@ $form.Add_KeyDown({
 })
 
 $form.Add_Shown({
+    Resize-HomeTabs
+    Start-CentralProbe
     Update-ScriptList
     Write-ExecutorLog "ABERTO | Catálogo com $($script:Catalog.Count) rotinas"
     $form.Refresh()
@@ -1127,16 +942,20 @@ $form.Add_Shown({
         if (-not (Get-Module -ListAvailable -Name $modulo | Select-Object -First 1)) { $modulo }
     })
     if ($faltando.Count -eq 0) {
-        $script:EnvLabel.Text = '●  Ambiente pronto: PWPS_DAB e ImportExcel encontrados'
-        $script:EnvLabel.ForeColor = $script:Tema.VerdeEscuro
+        $script:EnvLabel.Text = '●  Ambiente pronto'
+        $script:EnvLabel.ForeColor = [Drawing.Color]::PaleGreen
     }
     else {
         $script:EnvLabel.Text = "●  Faltando: $($faltando -join ', ')"
-        $script:EnvLabel.ForeColor = $script:Tema.Critico
+        $script:EnvLabel.ForeColor = [Drawing.Color]::LightSalmon
     }
 })
 $form.Add_FormClosing({
     param($ctl, $eventArgs)
+    if ($script:ActivePanel -and $script:ActivePanel.Name -eq 'GerenciarAcessos' -and $script:ActivePanel.Tag.Running) {
+        $eventArgs.Cancel = $true
+        return
+    }
     $activeProcess = if ($script:ActivePanel -and $script:ActivePanel.Tag) { $script:ActivePanel.Tag.Process } else { $null }
     if ($activeProcess -and -not $activeProcess.HasExited) {
         $answer = [System.Windows.Forms.MessageBox]::Show(
@@ -1154,6 +973,10 @@ $form.Add_FormClosing({
     }
 })
 $form.Add_FormClosed({
+    Stop-CentralProbe
+    $script:probeTimer.Dispose()
+    $script:pwStatus.Dispose()
+    foreach ($font in $script:HomeFonts.Values) { $font.Dispose() }
     Write-ExecutorLog 'FECHADO'
     foreach ($logoImage in @($script:LogoImages)) {
         if ($logoImage) { $logoImage.Dispose() }

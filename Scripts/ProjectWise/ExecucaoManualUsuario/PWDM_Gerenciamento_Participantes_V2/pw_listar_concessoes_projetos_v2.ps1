@@ -83,6 +83,10 @@ function Importar-ModuloProjectWise {
 }
 
 function Conectar-ProjectWise {
+    if ($env:PW_CENTRAL_LOGIN) {
+        $script:LoginPW = & $env:PW_CENTRAL_LOGIN
+        return
+    }
     $cmdletsConexao = @("New-PWLogin", "Get-PWLogin", "Open-PWConnection")
 
     foreach ($nomeCmdlet in $cmdletsConexao) {

@@ -20,3 +20,13 @@ O cadastro da outra pessoa nao e atualizado nem recebe acessos, inclusive com "A
 O modo "Somente validar" verifica a planilha sem consultar o ProjectWise ou solicitar nomes alternativos.
 
 Teste local sem conexao: `powershell -NoProfile -File .\Tests\Test-IdentificacaoUsuarios.ps1`.
+
+## Painel da Central
+
+Selecione um arquivo XLSX, XLSM ou CSV e confira a confirmação antes de criar
+usuários. A validação é automática por linha. A Central preserva os cadastros
+existentes e aplica apenas os acessos ainda ausentes para grupos e listas
+informados. A opção **Só pendências** inclui linhas inválidas, erros e falhas
+de acesso. **Exportar lista** usa o relatório completo mesmo com filtro ativo.
+
+Os parâmetros opcionais do script continuam disponíveis para uso separado.

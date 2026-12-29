@@ -128,7 +128,7 @@ function Set-StateSeguro {
 # Busca inicial
 #-------------------------------------------------------
 function ObterDocumentosValidados {
-    Get-PWDocumentsBySearch -SearchName 'Scripts\Docs GRD Validados' -GetAttributes
+    Get-PWDocumentsBySearch -SearchName 'Scripts\Docs GRD Validados' -GetAttributes -ErrorAction Stop
 }
 
 #-------------------------------------------------------
@@ -703,11 +703,11 @@ function CopiarDocumentoParaDestino {
 #-------------------------------------------------------
 try {
     if ($UseGuiLogin -or [string]::IsNullOrWhiteSpace($Password)) {
-        New-PWLogin -DatasourceName $DatasourceName -UseGui -DoNotCreateWorkingDirectory | Out-Null
+        if (-not (New-PWLogin -DatasourceName $DatasourceName -UseGui -DoNotCreateWorkingDirectory -ErrorAction Stop)) { throw "Login ProjectWise cancelado ou recusado." }
     }
     else {
         $SecurePassword = ConvertTo-SecureString $Password -AsPlainText -Force
-        New-PWLogin -DatasourceName $DatasourceName -Password $SecurePassword -UserName $UserName -DoNotCreateWorkingDirectory | Out-Null
+        if (-not (New-PWLogin -DatasourceName $DatasourceName -Password $SecurePassword -UserName $UserName -DoNotCreateWorkingDirectory -ErrorAction Stop)) { throw "Login ProjectWise recusado." }
     }
 
     $documentos = Medir-Tempo 'Busca documentos validados' {

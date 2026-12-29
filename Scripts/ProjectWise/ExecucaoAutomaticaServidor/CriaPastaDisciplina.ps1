@@ -293,7 +293,7 @@ function ValidaSeModeloFederadoAutoral {
 # ---------------- Execução (fase 1: calcular e criar AT + espelho UN) ----------------
 try { Undo-PWLogin -ErrorAction SilentlyContinue | Out-Null } catch {}
 
-New-PWLogin -DatasourceName '01SSRV305.ECSC.ECORODOVIAS.CORP:ecorodovias-01' -UseGui -DoNotCreateWorkingDirectory | Out-Null
+if (-not (New-PWLogin -DatasourceName '01SSRV305.ECSC.ECORODOVIAS.CORP:ecorodovias-01' -UseGui -DoNotCreateWorkingDirectory -ErrorAction Stop)) { throw "Login ProjectWise cancelado ou recusado." }
 if (-not (Get-PWCurrentDatasource)) { throw "Login ProjectWise não estabelecido." }
 
 $documentos = ObterDocumentosValidados

@@ -316,7 +316,7 @@ function Conectar-ProjectWise {
     Write-Status "Abrindo a autenticação do ProjectWise..."
 
     if ([string]::IsNullOrWhiteSpace($DatasourceName)) {
-        $login = New-PWLogin -UseGui -ErrorAction Stop
+        $login = if ($env:PW_CENTRAL_LOGIN) { & $env:PW_CENTRAL_LOGIN } else { New-PWLogin -UseGui -ErrorAction Stop }
     }
     else {
         $parametros = @{

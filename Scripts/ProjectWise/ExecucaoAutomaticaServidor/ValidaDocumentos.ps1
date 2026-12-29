@@ -176,7 +176,7 @@ function ValidaSeModeloFederadoAutoral {
 #-------------------------------------------------------
 #Início da execução
 #-------------------------------------------------------
-New-PWLogin -DatasourceName '01SSRV305.ECSC.ECORODOVIAS.CORP:ecorodovias-pw-01' -UseGui -DoNotCreateWorkingDirectory | Out-Null
+if (-not (New-PWLogin -DatasourceName '01SSRV305.ECSC.ECORODOVIAS.CORP:ecorodovias-pw-01' -UseGui -DoNotCreateWorkingDirectory -ErrorAction Stop)) { throw "Login ProjectWise cancelado ou recusado." }
 
 $documentos = ObterDocumentosASeremValidados
 

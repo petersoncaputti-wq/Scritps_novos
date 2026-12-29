@@ -8,240 +8,82 @@
 
     $workerScript = Join-Path $CentralRoot 'Rotinas\01-CriarUsuariosLote\CriarUsuariosLote.Integrado.ps1'
     $legacyScript = [System.IO.Path]::GetFullPath((Join-Path $CentralRoot '..\ExecucaoManualUsuario\03 - Criar Usuarios ProjectWise em Lote.ps1'))
-    $panel = New-Object System.Windows.Forms.Panel
+    # Ocupa apenas a área à direita do menu da Central.
+    $panel = New-Object Windows.Forms.Panel
     $panel.Dock = 'Fill'
+    $panel.Size = [Drawing.Size]::new(1000,700)
+    $panel.SuspendLayout()
     $panel.AutoScroll = $true
-    $panel.BackColor = [System.Drawing.Color]::FromArgb(245, 247, 250)
-
-    $panelLayout = New-Object System.Windows.Forms.TableLayoutPanel
-    $panelLayout.Dock = 'Fill'
-    $panelLayout.Margin = New-Object System.Windows.Forms.Padding(0)
-    $panelLayout.ColumnCount = 1
-    $panelLayout.RowCount = 2
-    [void]$panelLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    [void]$panelLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 64)))
-    [void]$panelLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    $panel.Controls.Add($panelLayout)
-
-    $header = New-Object System.Windows.Forms.Panel
-    $header.Dock = 'Fill'
-    $header.Margin = New-Object System.Windows.Forms.Padding(0)
-    # Cabecalho no mesmo padrao das demais rotinas: branco, "Voltar" e titulo em verde.
-    $header.BackColor = [System.Drawing.Color]::White
-    $header.Add_Paint({
-        param($c, $e)
-        $p = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(221, 229, 223))
-        $e.Graphics.DrawLine($p, 0, ($c.Height - 1), $c.Width, ($c.Height - 1))
-        $p.Dispose()
+    $panel.AutoScrollMinSize = [Drawing.Size]::new(720,565)
+    $panel.Name = 'CriarUsuariosLote'
+    $backButton = New-HomeField $panel Button '←   Rotinas' 18 9 94 32
+    $crumb = New-HomeField $panel Label '/    01   ·   Criar usuários em lote' 119 9 255 32 'Small'
+    $identity = New-HomeField $panel Label $script:pwStatus.Text 388 9 587 32 'Small'
+    $identity.Anchor = 'Top,Left,Right'
+    $identity.AutoEllipsis = $true
+    $identity.TextAlign = 'MiddleRight'
+    $title = New-HomeField $panel Label 'Criar usuários em lote' 23 44 680 42 'Title'
+    $subtitle = New-HomeField $panel Label 'Cadastre usuários Bentley IMS no ProjectWise a partir de uma planilha.' 25 87 680 24
+    $inputGroup = New-HomeField $panel Panel '' 24 126 952 166
+    $inputGroup.Anchor = 'Top,Left,Right'
+    $fileTitle = New-HomeField $inputGroup Label 'Planilha de usuários' 20 11 325 28 'Bold'
+    $formats = New-HomeField $inputGroup Label 'XLSX, XLSM ou CSV' 741 11 190 28 'Small'
+    $formats.Anchor = 'Right,Top'
+    $formats.TextAlign = 'MiddleRight'
+    $fileArea = New-HomeField $inputGroup Panel '' 20 48 912 67
+    $fileArea.Anchor = 'Left,Right,Top'
+    $fileIcon = New-HomeField $fileArea Label ([char]0xE8A5) 14 12 39 42
+    $fileIcon.Font = $script:Fontes.Icone
+    $fileName = New-HomeField $fileArea Label 'Selecione uma planilha para começar' 62 9 591 27 'Bold'
+    $fileBox = New-HomeField $fileArea Label '' 62 36 591 22 'Small'
+    foreach ($field in @($fileName,$fileBox)) {
+        $field.Anchor = 'Top,Left,Right'
+        $field.AutoEllipsis = $true
+    }
+    $remove = New-HomeField $fileArea Button '×' 674 14 38 38 'Brand'
+    $remove.AccessibleName = 'Remover planilha'
+    $remove.Visible = $false
+    $fileButton = New-HomeField $fileArea Button 'Selecionar arquivo' 729 14 164 38
+    $remove.Anchor = $fileButton.Anchor = 'Right,Top'
+    $policy = New-HomeField $inputGroup Label 'Cadastros existentes serão preservados. Apenas os grupos e listas indicados na planilha serão adicionados, sem duplicar acessos.' 20 118 906 43 'Small'
+    $policy.Anchor = 'Top,Left,Right'
+    $statusLabel = New-HomeField $panel Label 'Aguardando planilha' 26 301 577 42 'Small'
+    $statusLabel.AutoEllipsis = $true
+    $statusLabel.Anchor = 'Top,Left,Right'
+    $cancelButton = New-HomeField $panel Button 'Cancelar execução' 620 305 168 38
+    $cancelButton.Visible = $false
+    $runButton = New-HomeField $panel Button 'Criar usuários' 802 303 174 42 'Bold'
+    $runButton.Enabled = $false
+    $runButton.Add_EnabledChanged({
+        $this.BackColor=if ($this.Enabled) {[Drawing.Color]::FromArgb(8,117,84)} else {[Drawing.Color]::Gainsboro}
     })
-    $panelLayout.Controls.Add($header, 0, 0)
-
-    $backButton = New-Object System.Windows.Forms.Button
-    $backButton.Text = '←  Voltar'
-    $backButton.FlatStyle = 'Flat'
-    $backButton.FlatAppearance.BorderSize = 0
-    $backButton.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(228, 243, 226)
-    $backButton.ForeColor = [System.Drawing.Color]::FromArgb(5, 107, 40)
-    $backButton.BackColor = [System.Drawing.Color]::White
-    $backButton.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold)
-    $backButton.Cursor = [System.Windows.Forms.Cursors]::Hand
-    $backButton.Location = New-Object System.Drawing.Point(12, 14)
-    $backButton.Size = New-Object System.Drawing.Size(92, 36)
-    $header.Controls.Add($backButton)
-
-    $title = New-Object System.Windows.Forms.Label
-    $title.Text = '01 - Criar usuários em lote'
-    $title.ForeColor = [System.Drawing.Color]::FromArgb(5, 107, 40)
-    $title.Font = if (Get-Command Get-TemaFonte -ErrorAction SilentlyContinue) { Get-TemaFonte -Papel Titulo -Tamanho 15 } else { New-Object System.Drawing.Font('Segoe UI Semibold', 15) }
-    $title.AutoSize = $true
-    $title.Location = New-Object System.Drawing.Point(112, 17)
-    $header.Controls.Add($title)
-
-    $content = New-Object System.Windows.Forms.Panel
-    $content.Dock = 'Fill'
-    $content.AutoScroll = $true
-    $content.Margin = New-Object System.Windows.Forms.Padding(0)
-    $content.Padding = New-Object System.Windows.Forms.Padding(18)
-    $panelLayout.Controls.Add($content, 0, 1)
-
-    $contentLayout = New-Object System.Windows.Forms.TableLayoutPanel
-    $contentLayout.Dock = 'Fill'
-    $contentLayout.Margin = New-Object System.Windows.Forms.Padding(0)
-    $contentLayout.ColumnCount = 1
-    $contentLayout.RowCount = 6
-    [void]$contentLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    [void]$contentLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 90)))
-    [void]$contentLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 122)))
-    [void]$contentLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 58)))
-    [void]$contentLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 30)))
-    [void]$contentLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    [void]$contentLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 30)))
-    $content.Controls.Add($contentLayout)
-
-    $inputGroup = New-Object System.Windows.Forms.GroupBox
-    $inputGroup.Text = 'Arquivo de entrada'
-    $inputGroup.Dock = 'Fill'
-    $inputGroup.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 10)
-    $contentLayout.Controls.Add($inputGroup, 0, 0)
-
-    $fileLayout = New-Object System.Windows.Forms.TableLayoutPanel
-    $fileLayout.Dock = 'Fill'
-    $fileLayout.ColumnCount = 2
-    $fileLayout.RowCount = 1
-    $fileLayout.Padding = New-Object System.Windows.Forms.Padding(8, 7, 8, 7)
-    [void]$fileLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    [void]$fileLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Absolute, 140)))
-    [void]$fileLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    $inputGroup.Controls.Add($fileLayout)
-
-    $fileBox = New-Object System.Windows.Forms.TextBox
-    $fileBox.Dock = 'Fill'
-    $fileBox.Margin = New-Object System.Windows.Forms.Padding(0, 7, 8, 5)
-    $fileLayout.Controls.Add($fileBox, 0, 0)
-
-    $fileButton = New-Object System.Windows.Forms.Button
-    $fileButton.Text = 'Selecionar arquivo...'
-    $fileButton.Dock = 'Fill'
-    $fileButton.Margin = New-Object System.Windows.Forms.Padding(0, 3, 0, 3)
-    $fileLayout.Controls.Add($fileButton, 1, 0)
-
-    $optionsGroup = New-Object System.Windows.Forms.GroupBox
-    $optionsGroup.Text = 'Opções da execução'
-    $optionsGroup.Dock = 'Fill'
-    $optionsGroup.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 10)
-    $contentLayout.Controls.Add($optionsGroup, 0, 1)
-
-    $validateOnly = New-Object System.Windows.Forms.CheckBox
-    $validateOnly.Text = 'Somente validar (nenhuma alteração no ProjectWise)'
-    $validateOnly.Checked = $true
-    $validateOnly.AutoSize = $true
-    $validateOnly.Location = New-Object System.Drawing.Point(16, 27)
-    $optionsGroup.Controls.Add($validateOnly)
-
-    $updateExisting = New-Object System.Windows.Forms.CheckBox
-    $updateExisting.Text = 'Atualizar usuários existentes'
-    $updateExisting.AutoSize = $true
-    $updateExisting.Enabled = $false
-    $updateExisting.Location = New-Object System.Drawing.Point(16, 55)
-    $optionsGroup.Controls.Add($updateExisting)
-
-    $skipAccess = New-Object System.Windows.Forms.CheckBox
-    $skipAccess.Text = 'Não adicionar usuários a grupos e listas de usuários'
-    $skipAccess.AutoSize = $true
-    $skipAccess.Location = New-Object System.Drawing.Point(330, 55)
-    $optionsGroup.Controls.Add($skipAccess)
-
-    $safetyLabel = New-Object System.Windows.Forms.Label
-    $safetyLabel.Text = 'Desmarcar “Somente validar” habilita alterações reais e exigirá confirmação.'
-    $safetyLabel.ForeColor = [System.Drawing.Color]::FromArgb(170, 80, 20)
-    $safetyLabel.AutoSize = $true
-    $safetyLabel.Location = New-Object System.Drawing.Point(16, 82)
-    $optionsGroup.Controls.Add($safetyLabel)
-
-    $actionPanel = New-Object System.Windows.Forms.Panel
-    $actionPanel.Dock = 'Fill'
-    $actionPanel.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 10)
-    $contentLayout.Controls.Add($actionPanel, 0, 2)
-
-    $actionLayout = New-Object System.Windows.Forms.TableLayoutPanel
-    $actionLayout.Dock = 'Fill'
-    $actionLayout.Margin = New-Object System.Windows.Forms.Padding(0)
-    $actionLayout.ColumnCount = 5
-    $actionLayout.RowCount = 1
-    [void]$actionLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 17)))
-    [void]$actionLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 16)))
-    [void]$actionLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 16)))
-    [void]$actionLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 18)))
-    [void]$actionLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 33)))
-    [void]$actionLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    $actionPanel.Controls.Add($actionLayout)
-
-    $runButton = New-Object System.Windows.Forms.Button
-    $runButton.Text = 'Validar planilha'
-    $runButton.BackColor = [System.Drawing.Color]::FromArgb(5, 107, 40)
-    $runButton.ForeColor = [System.Drawing.Color]::White
-    $runButton.FlatStyle = 'Flat'
-    $runButton.Dock = 'Fill'
-    $runButton.Margin = New-Object System.Windows.Forms.Padding(0, 5, 6, 5)
-    $actionLayout.Controls.Add($runButton, 0, 0)
-
-    $cancelButton = New-Object System.Windows.Forms.Button
-    $cancelButton.Text = 'Cancelar execução'
-    $cancelButton.Enabled = $false
-    $cancelButton.Dock = 'Fill'
-    $cancelButton.Margin = New-Object System.Windows.Forms.Padding(0, 5, 6, 5)
-    $actionLayout.Controls.Add($cancelButton, 1, 0)
-
-    $openOutputButton = New-Object System.Windows.Forms.Button
-    $openOutputButton.Text = 'Abrir última exportação'
-    $openOutputButton.Enabled = $false
-    $openOutputButton.Dock = 'Fill'
-    $openOutputButton.Margin = New-Object System.Windows.Forms.Padding(0, 5, 6, 5)
-    $actionLayout.Controls.Add($openOutputButton, 2, 0)
-
-    $legacyButton = New-Object System.Windows.Forms.Button
-    $legacyButton.Text = 'Abrir versão original'
-    $legacyButton.Dock = 'Fill'
-    $legacyButton.Margin = New-Object System.Windows.Forms.Padding(0, 5, 6, 5)
-    $actionLayout.Controls.Add($legacyButton, 3, 0)
-
-    $progress = New-Object System.Windows.Forms.ProgressBar
+    $runButton.Anchor = $cancelButton.Anchor = 'Right,Top'
+    $track = New-HomeField $panel Panel '' 24 357 952 289
+    $track.Anchor = 'Top,Bottom,Left,Right'
+    $logButton = New-HomeField $track Button 'Acompanhamento' 15 8 157 39
+    $tableButton = New-HomeField $track Button 'Resultado por usuário' 181 8 186 39
+    $pending = New-HomeField $track Button 'Só pendências' 658 9 138 36 'Small'
+    $export = New-HomeField $track Button 'Exportar lista' 806 9 130 36 'Small'
+    $pending.Anchor = $export.Anchor = 'Top,Right'
+    $pending.Visible = $export.Visible = $false
+    $progress = New-HomeField $track ProgressBar '' 15 49 921 4
     $progress.Style = 'Marquee'
     $progress.MarqueeAnimationSpeed = 0
-    $progress.Dock = 'Fill'
-    $progress.Margin = New-Object System.Windows.Forms.Padding(6, 13, 0, 13)
-    $actionLayout.Controls.Add($progress, 4, 0)
-
-    $logLabel = New-Object System.Windows.Forms.Label
-    $logLabel.Text = 'Acompanhamento e resultados'
-    $logLabel.Font = New-Object System.Drawing.Font('Segoe UI Semibold', 10)
-    $logLabel.AutoSize = $true
-    $logLabel.Dock = 'Fill'
-    $logLabel.Margin = New-Object System.Windows.Forms.Padding(0, 4, 0, 0)
-    $contentLayout.Controls.Add($logLabel, 0, 3)
-
-    $resultTabs = New-Object System.Windows.Forms.TabControl
-    $resultTabs.Dock = 'Fill'
-    $resultTabs.Margin = New-Object System.Windows.Forms.Padding(0)
-    $contentLayout.Controls.Add($resultTabs, 0, 4)
-
-    $logTab = New-Object System.Windows.Forms.TabPage
-    $logTab.Text = 'Acompanhamento'
-    $resultTabs.TabPages.Add($logTab)
-
-    $tableTab = New-Object System.Windows.Forms.TabPage
-    $tableTab.Text = 'Resultado por usuário'
-    $resultTabs.TabPages.Add($tableTab)
-
-    $resultLayout = New-Object System.Windows.Forms.TableLayoutPanel
-    $resultLayout.Dock = 'Fill'
-    $resultLayout.ColumnCount = 1
-    $resultLayout.RowCount = 2
-    [void]$resultLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    [void]$resultLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 38)))
-    [void]$resultLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-    $tableTab.Controls.Add($resultLayout)
-
-    $logBox = New-Object System.Windows.Forms.RichTextBox
+    $progress.Visible = $false
+    $progress.Anchor = 'Top,Left,Right'
+    $logBox = New-HomeField $track RichTextBox '' 22 65 907 206 'Text'
     $logBox.ReadOnly = $true
-    # Acompanhamento claro, como nas demais rotinas.
-    $logBox.BackColor = [System.Drawing.Color]::White
-    $logBox.ForeColor = [System.Drawing.Color]::FromArgb(23, 37, 28)
-    $logBox.Font = New-Object System.Drawing.Font('Consolas', 9)
-    $logBox.Dock = 'Fill'
-    $logBox.Margin = New-Object System.Windows.Forms.Padding(0)
-    $logTab.Controls.Add($logBox)
-
-    $resultSummary = New-Object System.Windows.Forms.Label
-    $resultSummary.Text = 'O resumo será exibido depois da execução.'
-    $resultSummary.Dock = 'Top'
-    $resultSummary.Height = 38
-    $resultSummary.Padding = New-Object System.Windows.Forms.Padding(8, 10, 8, 4)
-    $resultSummary.Font = New-Object System.Drawing.Font('Segoe UI Semibold', 9)
-    $resultLayout.Controls.Add($resultSummary, 0, 0)
-
-    $resultGrid = New-Object System.Windows.Forms.DataGridView
-    $resultGrid.Dock = 'Fill'
+    $logBox.DetectUrls = $false
+    $logBox.BorderStyle = 'None'
+    $logBox.Anchor = 'Top,Bottom,Left,Right'
+    $resultLayout = New-HomeField $track Panel '' 15 55 922 216
+    $resultLayout.Anchor = 'Top,Bottom,Left,Right'
+    $resultLayout.Visible = $false
+    $resultSummary = New-HomeField $resultLayout Label 'O resumo será exibido depois da execução.' 7 0 906 36 'Small'
+    $resultSummary.Anchor = 'Top,Left,Right'
+    $resultGrid = New-HomeField $resultLayout DataGridView '' 0 37 922 179 'Small'
+    $resultGrid.Anchor = 'Top,Bottom,Left,Right'
+    $resultGrid.BorderStyle = 'None'
     $resultGrid.ReadOnly = $true
     $resultGrid.AllowUserToAddRows = $false
     $resultGrid.AllowUserToDeleteRows = $false
@@ -249,32 +91,42 @@
     $resultGrid.RowHeadersVisible = $false
     $resultGrid.SelectionMode = 'FullRowSelect'
     $resultGrid.AutoGenerateColumns = $false
-    $resultGrid.BackgroundColor = [System.Drawing.Color]::White
-    $resultLayout.Controls.Add($resultGrid, 0, 1)
-
-    foreach ($columnInfo in @(
-        @('Linha', 'Linha', 55, 'NotSet'),
-        @('Usuário', 'UserName', 165, 'NotSet'),
-        @('E-mail', 'Email', 220, 'NotSet'),
-        @('Status', 'Status', 75, 'NotSet'),
-        @('Ação', 'Acao', 100, 'NotSet'),
-        @('Mensagem', 'Mensagem', 260, 'Fill')
+    $resultGrid.EnableHeadersVisualStyles = $false
+    $resultGrid.ColumnHeadersHeight = 33
+    $resultGrid.RowTemplate.Height = 34
+    $resultGrid.CellBorderStyle = 'SingleHorizontal'
+    $resultGrid.ColumnHeadersBorderStyle = 'None'
+    $resultGrid.DefaultCellStyle.Padding = [Windows.Forms.Padding]::new(4,0,3,0)
+    foreach ($spec in @(
+        @('Linha','Linha',54),@('Usuário','UserName',126),@('E-mail','Email',188),
+        @('Status','Status',90),@('Ação','Acao',103),@('Mensagem','Mensagem',170),@('Acessos','Acessos',185)
     )) {
-        $column = New-Object System.Windows.Forms.DataGridViewTextBoxColumn
-        $column.HeaderText = $columnInfo[0]
-        $column.DataPropertyName = $columnInfo[1]
-        $column.Width = [int]$columnInfo[2]
-        if ($columnInfo[3] -eq 'Fill') { $column.AutoSizeMode = 'Fill' }
+        $column = [Windows.Forms.DataGridViewTextBoxColumn]::new()
+        $column.HeaderText = $spec[0]
+        $column.DataPropertyName = $spec[1]
+        $column.MinimumWidth = $spec[2]
+        $column.AutoSizeMode = 'Fill'
+        $column.FillWeight = $spec[2]
         [void]$resultGrid.Columns.Add($column)
     }
-
-    $statusLabel = New-Object System.Windows.Forms.Label
-    $statusLabel.Text = 'Pronto para validar uma planilha.'
-    $statusLabel.AutoSize = $true
-    $statusLabel.Dock = 'Fill'
-    $statusLabel.Margin = New-Object System.Windows.Forms.Padding(0, 7, 0, 0)
-    $contentLayout.Controls.Add($statusLabel, 0, 5)
-
+    $openOutputButton = New-HomeField $panel Button 'Abrir última exportação' 24 655 187 34 'Small'
+    $openOutputButton.Enabled = $false
+    $openOutputButton.Visible = $false
+    $legacyButton = New-HomeField $panel Button 'Abrir versão original' 218 655 166 34 'Small'
+    $openOutputButton.Anchor = $legacyButton.Anchor = 'Left,Bottom'
+    foreach ($box in @($inputGroup,$track,$fileArea)) {
+        Enable-TemaBufferDuplo $box
+        $box.Add_Resize({$this.Invalidate()})
+        $box.Add_Paint({
+            param($ctl,$e)
+            $g=$e.Graphics
+            $g.SmoothingMode='AntiAlias'
+            $p=$script:Palette
+            $fill=if ($ctl.Name -eq 'ArquivoLote') { $p.Icons['Usuários'][0] } else { $p.Card }
+            Paint-Box $g $fill 1 1 ($ctl.Width-2) ($ctl.Height-2) 13 $p.Line
+        })
+    }
+    $fileArea.Name = 'ArquivoLote'
     $state = [pscustomobject]@{
         Process     = $null
         Finished    = $false
@@ -288,6 +140,101 @@
         ExportAction = $null
     }
     $panel.Tag = $state
+    $state | Add-Member -NotePropertyMembers @{
+        Rows=@(); OnlyPending=$false; Table=$false; Running=$false
+        Theme=$script:Palette; ApplyTheme=$null; ClosePanel=$OnBack
+    }
+    $refreshTabs = {
+        $p=$state.Theme
+        $logBox.Visible=!$state.Table
+        $resultLayout.Visible=$state.Table
+        $pending.Visible=$export.Visible=($state.Table -and $state.Rows.Count -gt 0 -and !$state.Running)
+        $logButton.BackColor=if ($state.Table) {$p.Card} else {$p.Icons['Usuários'][0]}
+        $tableButton.BackColor=if ($state.Table) {$p.Icons['Usuários'][0]} else {$p.Card}
+        $logButton.ForeColor=if ($state.Table) {$p.Muted} else {$p.Accent}
+        $tableButton.ForeColor=if ($state.Table) {$p.Accent} else {$p.Muted}
+    }.GetNewClosure()
+    $logButton.Add_Click({$state.Table=$false; & $refreshTabs}.GetNewClosure())
+    $tableButton.Add_Click({$state.Table=$true; & $refreshTabs}.GetNewClosure())
+    $refreshRows = {
+        $visibleRows = if ($state.OnlyPending) {
+            $state.Rows | Where-Object { $_.Status -in 'ERRO','INVALIDO' -or $_.Acessos -match ': erro -' }
+        } else { $state.Rows }
+        $resultGrid.DataSource=$null
+        $resultGrid.DataSource=[Collections.ArrayList]@($visibleRows | Where-Object {$_})
+        $pending.Enabled=@($state.Rows | Where-Object { $_.Status -in 'ERRO','INVALIDO' -or $_.Acessos -match ': erro -' }).Count -gt 0
+        $pending.Text=if ($state.OnlyPending) {'Ver todos'} else {'Só pendências'}
+    }.GetNewClosure()
+    $pending.Add_Click({$state.OnlyPending=!$state.OnlyPending; & $refreshRows}.GetNewClosure())
+    $resultGrid.Add_CellFormatting({
+        param($sender,$e)
+        if ($e.ColumnIndex -eq 3 -and $e.RowIndex -ge 0) {
+            $row=$sender.Rows[$e.RowIndex].DataBoundItem
+            $errorRow=$row.Status -in 'INVALIDO','ERRO' -or $row.Acessos -match ': erro -'
+            $e.CellStyle.ForeColor=if ($errorRow) {$state.Theme.Alert} else {$state.Theme.Accent}
+            if ($row.Acessos -match ': erro -') { $e.Value='Pendência'; $e.FormattingApplied=$true }
+        }
+    }.GetNewClosure())
+    $state.ApplyTheme = {
+        param($p)
+        $state.Theme=$p
+        $panel.BackColor=$p.Bg
+        $panel.ForeColor=$p.Ink
+        $inputGroup.BackColor=$track.BackColor=$p.Bg
+        $fileArea.BackColor=$p.Card
+        foreach ($c in @($fileTitle,$formats,$policy,$resultLayout,$logBox,$fileButton,$pending,$export)) { $c.BackColor=$p.Card }
+        foreach ($c in @($fileName,$fileBox,$fileIcon,$remove)) { $c.BackColor=$p.Icons['Usuários'][0] }
+        foreach ($c in @($formats,$policy,$crumb,$identity,$subtitle,$fileBox,$statusLabel,$resultSummary)) { $c.ForeColor=$p.Muted }
+        foreach ($c in @($backButton,$fileIcon,$remove,$pending,$export,$fileButton)) { $c.ForeColor=$p.Accent }
+        foreach ($c in @($fileButton,$remove,$backButton,$legacyButton,$openOutputButton,$pending,$export,$logButton,$tableButton,$cancelButton)) {
+            $c.FlatAppearance.MouseOverBackColor=$p.Line
+            $c.FlatAppearance.MouseDownBackColor=$p.Icons['Usuários'][0]
+        }
+        $cancelButton.ForeColor=$p.Alert
+        $fileButton.FlatAppearance.BorderColor=$p.Line
+        $fileButton.FlatAppearance.BorderSize=1
+        $runButton.BackColor=if ($runButton.Enabled) {[Drawing.Color]::FromArgb(8,117,84)} else {[Drawing.Color]::Gainsboro}
+        $runButton.ForeColor=[Drawing.Color]::White
+        $resultGrid.BackgroundColor=$p.Card
+        $resultGrid.GridColor=$p.Line
+        foreach ($style in @($resultGrid.DefaultCellStyle,$resultGrid.ColumnHeadersDefaultCellStyle)) {
+            $style.BackColor=$p.Card
+            $style.ForeColor=$p.Ink
+            $style.SelectionBackColor=$p.Icons['Usuários'][0]
+            $style.SelectionForeColor=$p.Ink
+        }
+        $resultGrid.ColumnHeadersDefaultCellStyle.BackColor=$p.Bg
+        $logBox.SelectAll()
+        $logBox.SelectionColor=$p.Ink
+        $logBox.Select($logBox.TextLength,0)
+        & $refreshTabs
+        $panel.Invalidate($true)
+    }.GetNewClosure()
+    & $state.ApplyTheme $script:Palette
+    $onIdentity = { $identity.Text=$this.Text }.GetNewClosure()
+    $probe=$script:pwStatus
+    $probe.Add_TextChanged($onIdentity)
+    $panel.Add_Disposed({$probe.Remove_TextChanged($onIdentity)}.GetNewClosure())
+    $fileBox.Name = 'ArquivoSelecionado'
+    $fileBox.Add_TextChanged({
+        $hasFile=![string]::IsNullOrWhiteSpace($fileBox.Text)
+        $fileName.Text=if ($hasFile) {[IO.Path]::GetFileName($fileBox.Text)} else {'Selecione uma planilha para começar'}
+        $fileButton.Text=if ($hasFile) {'Trocar arquivo'} else {'Selecionar arquivo'}
+        $remove.Visible=$hasFile
+        $runButton.Enabled=$hasFile -and !$state.Running
+        $statusLabel.Text=if ($hasFile) {'Planilha selecionada. Revise o arquivo antes de confirmar.'} else {'Aguardando planilha'}
+        $state.Rows=@()
+        $state.ReportPath=$null
+        $state.Table=$false
+        $resultGrid.DataSource=$null
+        $resultSummary.Text='O resumo será exibido depois da execução.'
+        $logBox.Clear()
+        $logBox.SelectionColor=$state.Theme.Accent
+        $logBox.AppendText($statusLabel.Text)
+        & $refreshTabs
+    }.GetNewClosure())
+    $remove.Add_Click({$fileBox.Text=''}.GetNewClosure())
+
 
     $timer = New-Object System.Windows.Forms.Timer
     $timer.Interval = 150
@@ -295,14 +242,12 @@
     $appendLine = {
         param([string]$Line, [System.Drawing.Color]$Color)
         if ([string]::IsNullOrWhiteSpace($Line)) { return }
-        # As cores pastel eram para fundo escuro; no fundo claro usa os tons do tema.
         $corClara = switch ($Color.Name) {
-            'LightGreen'   { [System.Drawing.Color]::FromArgb(30, 127, 58) }
-            'Salmon'       { [System.Drawing.Color]::FromArgb(196, 43, 28) }
-            'Khaki'        { [System.Drawing.Color]::FromArgb(168, 70, 12) }
-            'LightSkyBlue' { [System.Drawing.Color]::FromArgb(5, 107, 40) }
-            'Gainsboro'    { [System.Drawing.Color]::FromArgb(23, 37, 28) }
-            default        { $Color }
+            'LightGreen' { $state.Theme.Accent }
+            'Salmon' { $state.Theme.Alert }
+            'Khaki' { $state.Theme.Alert }
+            'LightSkyBlue' { $state.Theme.Accent }
+            default { $state.Theme.Ink }
         }
         $logBox.SelectionStart = $logBox.TextLength
         $logBox.SelectionColor = $corClara
@@ -313,11 +258,11 @@
 
     $setRunning = {
         param([bool]$Running)
-        $runButton.Enabled = -not $Running
-        $fileButton.Enabled = -not $Running
-        $validateOnly.Enabled = -not $Running
-        $updateExisting.Enabled = (-not $Running -and -not $validateOnly.Checked)
-        $skipAccess.Enabled = -not $Running
+        $state.Running = $Running
+        $runButton.Enabled = !$Running -and [bool]$fileBox.Text
+        $fileButton.Enabled = $remove.Enabled = !$Running
+        $cancelButton.Visible = $progress.Visible = $Running
+        & $refreshTabs
         $legacyButton.Enabled = -not $Running
         $openOutputButton.Enabled = (-not $Running -and -not [string]::IsNullOrWhiteSpace($state.ExportPath))
         $cancelButton.Enabled = $Running
@@ -368,7 +313,7 @@
         $state.ReportPath = $report.FullName
         $rows = @(Import-Csv -LiteralPath $report.FullName -Delimiter ';')
         $criados = @($rows | Where-Object { $_.Status -eq 'OK' -and $_.Acao -eq 'Criado' }).Count
-        $atualizados = @($rows | Where-Object { $_.Status -eq 'OK' -and $_.Acao -eq 'Atualizado' }).Count
+        $falhasAcesso = @($rows | Where-Object { $_.Acessos -match ': erro -' }).Count
         $existentes = @($rows | Where-Object { $_.Status -eq 'OK' -and $_.Acao -eq 'JaExistia' }).Count
         $validos = @($rows | Where-Object { $_.Status -eq 'VALIDO' }).Count
         $invalidos = @($rows | Where-Object { $_.Status -eq 'INVALIDO' }).Count
@@ -377,14 +322,15 @@
         $summary = [pscustomobject]@{
             Total       = $rows.Count
             Criados     = $criados
-            Atualizados = $atualizados
+            FalhasAcesso = $falhasAcesso
             Existentes  = $existentes
             Validados   = $validos
             Invalidos   = $invalidos
             Erros       = $errosResultado
         }
-        $resultSummary.Text = "Total: $($summary.Total)  |  Criados: $criados  |  Atualizados: $atualizados  |  Já existentes: $existentes  |  Inválidos: $invalidos  |  Erros: $errosResultado"
-        $resultGrid.DataSource = [System.Collections.ArrayList]@($rows)
+        $resultSummary.Text = "Total: $($summary.Total)  |  Criados: $criados  |  Falhas de acesso: $falhasAcesso  |  Já existentes: $existentes  |  Inválidos: $invalidos  |  Erros: $errosResultado"
+        $state.Rows=$rows
+        & $refreshRows
         return $summary
     }.GetNewClosure()
 
@@ -417,29 +363,31 @@
             if ([string]::IsNullOrWhiteSpace($safeName)) { $safeName = 'SemDescricao' }
 
             $exportFile = Join-Path $exportFolder ("Usuarios_Descricao_{0}.xlsx" -f $safeName)
-            @($group.Group | Sort-Object Email, UserName | Select-Object Email, Description, UserName, Status, Acao, Mensagem) |
+            @($group.Group | Sort-Object Email, UserName | Select-Object Email, Description, UserName, Status, Acao, Mensagem, Acessos) |
                 Export-Excel -Path $exportFile -WorksheetName 'Usuarios' -AutoSize -ClearSheet
             $files.Add($exportFile)
         }
 
         $state.ExportPath = $exportFolder
-        $openOutputButton.Enabled = $true
+        $openOutputButton.Visible = $openOutputButton.Enabled = $true
         & $writeCentralLog "EXPORTAÇÃO CONCLUÍDA | criar-usuarios | $exportFolder | $($files.Count) arquivo(s)"
         return [pscustomobject]@{ Folder = $exportFolder; Files = $files.ToArray() }
     }.GetNewClosure()
     $state.ExportAction = $exportResults
 
-    $validateOnly.Add_CheckedChanged({
-        $updateExisting.Enabled = -not $validateOnly.Checked
-        if ($validateOnly.Checked) {
-            $updateExisting.Checked = $false
-            $runButton.Text = 'Validar planilha'
-        }
-        else {
-            $runButton.Text = 'Criar usuários'
-        }
+    $export.Add_Click({
+        $folder=[Windows.Forms.FolderBrowserDialog]::new()
+        $folder.Description='Selecione a pasta de destino para exportar o relatório completo'
+        try {
+            if ($folder.ShowDialog($panel.FindForm()) -eq 'OK') {
+                $res=& $exportResults $folder.SelectedPath
+                $statusLabel.Text="Exportação concluída em $($res.Folder)"
+            }
+        } catch { [void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Erro na exportação') }
+        finally { $folder.Dispose() }
     }.GetNewClosure())
 
+    & $appendLine 'Selecione uma planilha. A execução só começa após sua confirmação.' ([Drawing.Color]::LightSkyBlue)
     $fileButton.Add_Click({
         $dialog = New-Object System.Windows.Forms.OpenFileDialog
         $dialog.Filter = 'Planilhas Excel (*.xlsx;*.xlsm)|*.xlsx;*.xlsm|Arquivos CSV (*.csv)|*.csv'
@@ -483,12 +431,17 @@
             [void][System.Windows.Forms.MessageBox]::Show('O arquivo deve ser CSV, XLSX ou XLSM.', 'Formato inválido', 'OK', 'Warning')
             return
         }
-        if (-not $validateOnly.Checked) {
-            $answer = [System.Windows.Forms.MessageBox]::Show(
-            'Esta execução poderá criar ou atualizar usuários no ProjectWise. Deseja continuar?',
-                'Confirmar alteração real', 'YesNo', 'Warning')
-            if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) { return }
-        }
+        $question = @"
+Arquivo: $($fileBox.Text)
+
+A rotina criará usuários novos e manterá os dados cadastrais dos existentes.
+Usuários novos e existentes receberão os acessos da planilha que ainda não possuem.
+Linhas inválidas serão registradas no relatório e o lote continuará.
+
+Deseja executar essas alterações no ProjectWise?
+"@
+        $answer = [Windows.Forms.MessageBox]::Show($panel.FindForm(),$question,'Confirmar criação em lote','YesNo','Warning','Button2')
+        if ($answer -ne 'Yes') { return }
 
         $arguments = @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-MTA',
@@ -496,10 +449,7 @@
             '-ModoIntegrado', '-NaoPausar',
             '-CaminhoArquivo', (& $quoteArgument $fileBox.Text)
         )
-        if ($validateOnly.Checked) { $arguments += '-SomenteValidar' }
-        if ($updateExisting.Checked) { $arguments += '-AtualizarExistentes' }
-        if ($skipAccess.Checked) { $arguments += '-NaoAdicionarAcessos' }
-
+        # Sem switches opcionais: preserva cadastros e aplica os acessos informados.
         $startInfo = New-Object System.Diagnostics.ProcessStartInfo
         $startInfo.FileName = 'powershell.exe'
         $startInfo.Arguments = $arguments -join ' '
@@ -511,15 +461,17 @@
         $state.Finished = $false
         $state.StartedAt = Get-Date
         $state.ReportPath = $null
-        $state.ExportPath = $null
-        $openOutputButton.Enabled = $false
+
         $state.LogPath = $null
         $state.LogLinesRead = 0
         $logBox.Clear()
         $resultGrid.DataSource = $null
         $resultSummary.Text = 'Execução em andamento. Aguarde o processamento.'
-        $resultTabs.SelectedTab = $logTab
-        & $appendLine ('Iniciando em modo {0}...' -f $(if ($validateOnly.Checked) { 'SOMENTE VALIDAR' } else { 'ALTERAÇÃO REAL' })) ([System.Drawing.Color]::LightSkyBlue)
+        $state.Rows=@()
+        $state.OnlyPending=$false
+        $state.Table=$false
+        & $refreshTabs
+        & $appendLine 'Iniciando a criação em lote e a validação de cada registro...' ([System.Drawing.Color]::LightSkyBlue)
 
         try {
             $process = New-Object System.Diagnostics.Process
@@ -590,9 +542,9 @@
                 }
                 elseif ($exitCode -eq 0) {
                     if ($summary) {
-                        $statusLabel.Text = "Concluído: $($summary.Criados) criado(s), $($summary.Atualizados) atualizado(s) e $($summary.Existentes) já existente(s)."
-                        $resultTabs.SelectedTab = $tableTab
-                        $notification = "Execução concluída.`r`n`r`nTotal: $($summary.Total)`r`nCriados: $($summary.Criados)`r`nAtualizados: $($summary.Atualizados)`r`nJá existentes: $($summary.Existentes)`r`nInválidos: $($summary.Invalidos)`r`nErros: $($summary.Erros)`r`n`r`nDeseja exportar a lista de resultados?"
+                        $statusLabel.Text = "Concluído: $($summary.Criados) criado(s), $($summary.FalhasAcesso) com falha de acesso e $($summary.Existentes) já existente(s)."
+                        $state.Table=$true; & $refreshTabs
+                        $notification = "Execução concluída.`r`n`r`nTotal: $($summary.Total)`r`nCriados: $($summary.Criados)`r`nFalhas de acesso: $($summary.FalhasAcesso)`r`nJá existentes: $($summary.Existentes)`r`nInválidos: $($summary.Invalidos)`r`nErros: $($summary.Erros)`r`n`r`nDeseja exportar a lista de resultados?"
                         if ($state.ShowCompletionDialog) {
                             $exportAnswer = [System.Windows.Forms.MessageBox]::Show($panel.FindForm(), $notification, 'Resultado da criação de usuários', 'YesNo', 'Question')
                             if ($exportAnswer -eq [System.Windows.Forms.DialogResult]::Yes) {
@@ -626,7 +578,7 @@
                 else {
                     $statusLabel.Text = "Execução concluída com erro (código $exitCode)."
                     & $appendLine "Processo finalizado com código de erro $exitCode." ([System.Drawing.Color]::Salmon)
-                    $resultTabs.SelectedTab = $logTab
+                    $state.Table=$false; & $refreshTabs
                     [void][System.Windows.Forms.MessageBox]::Show($panel.FindForm(), "A rotina terminou com erro (código $exitCode). Consulte a guia Acompanhamento.", 'Falha na criação de usuários', 'OK', 'Error')
                     & $writeCentralLog "FIM ROTINA INTEGRADA COM ERRO | criar-usuarios | Código $exitCode"
                 }
@@ -655,10 +607,6 @@
 
     $Parent.Controls.Add($panel)
     $panel.BringToFront()
-    # Cartoes, botoes e grade no padrao da Central (Tema.ps1).
-    if (Get-Command Set-TemaControles -ErrorAction SilentlyContinue) {
-        $panel.BackColor = $script:Tema.Fundo
-        Set-TemaControles -Raiz $panel -SemTitulo
-    }
+    $panel.ResumeLayout($true)
     return $panel
 }

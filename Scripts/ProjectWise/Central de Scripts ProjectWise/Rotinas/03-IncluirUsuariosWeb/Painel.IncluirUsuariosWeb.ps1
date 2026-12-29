@@ -26,7 +26,7 @@
         [string[]]$Etapas = @(
             'Escolha a concessão e os projetos no ProjectWise.',
             'Informe o usuário ou a planilha de usuários.',
-            'Escolha a role do PW Web.',
+            'Escolha uma ou mais roles do PW Web.',
             'Confira o resumo e confirme.',
             'Acompanhe a inclusão em cada projeto.'
         )
@@ -942,7 +942,7 @@ namespace CentralScripts {
             if ($bloco -and @($bloco.Itens | Where-Object { $_.Nome -match '\[padrao\]' }).Count -gt 0) {
                 $atalhos = @([PSCustomObject]@{ Texto = 'Usar a role padrão (Team Member)'; Valor = '' })
             }
-            & $ctx.PerguntaLista 'Selecionar role' 'Role do PW Web aplicada às linhas sem role informada.' $bloco -Atalhos $atalhos
+            & $ctx.PerguntaLista 'Selecionar uma ou mais roles' 'Aplicar às linhas sem role informada. Na planilha, separe as roles por ponto e vírgula.' $bloco -Multipla -Atalhos $atalhos
         }
         elseif ($Prompt -match 'Confirmacao:') {
             & $ctx.PerguntaPerigo
@@ -1084,6 +1084,11 @@ namespace CentralScripts {
             $psi.StandardErrorEncoding = [Text.Encoding]::UTF8
             $psi.EnvironmentVariables['PYTHONIOENCODING'] = 'utf-8:replace'
             $psi.EnvironmentVariables['PYTHONUTF8'] = '1'
+            if ((Split-Path -Leaf $pythonScript) -in 'incluir_usuarios_projetos_roles_pwdm_v2.py','gerenciar_participante_pwdm_connected_v2.py') {
+                $psi.EnvironmentVariables['PW_CENTRAL_WEB'] = '1'
+                $psi.EnvironmentVariables.Remove('DEBUG')
+                $psi.EnvironmentVariables.Remove('PWDEBUG')
+            }
             $process = New-Object System.Diagnostics.Process
             $process.StartInfo = $psi
             # O .NET cria a entrada do processo com Console.InputEncoding e ja grava o

@@ -385,7 +385,7 @@ function Conectar-ProjectWise {
         Import-Module PWPS_DAB -ErrorAction Stop
 
         Write-UiLog "Abrindo login do ProjectWise..."
-        New-PWLogin | Out-Null
+        if ($env:PW_CENTRAL_LOGIN) { & $env:PW_CENTRAL_LOGIN | Out-Null } else { New-PWLogin | Out-Null }
 
         $script:UsuarioAtual = Get-PWCurrentUser -ErrorAction SilentlyContinue
         $nomeAtual = Get-ValorSeguroPropriedade -Objeto $script:UsuarioAtual -PossiveisNomes @("Name", "UserName", "LoginName")

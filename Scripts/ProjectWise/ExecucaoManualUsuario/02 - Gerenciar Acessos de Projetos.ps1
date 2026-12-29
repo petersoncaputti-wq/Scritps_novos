@@ -677,6 +677,10 @@ function Conectar-ProjectWise {
 
     Write-Log "Tentando conectar ao datasource do ProjectWise."
 
+    if ($env:PW_CENTRAL_LOGIN) {
+        $LoginPW.Value = & $env:PW_CENTRAL_LOGIN
+        return
+    }
     $cmdletsConexao = @(
         "New-PWLogin",
         "Get-PWLogin",

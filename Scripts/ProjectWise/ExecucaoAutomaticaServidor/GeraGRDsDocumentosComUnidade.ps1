@@ -327,7 +327,7 @@ try {
 
     Write-SimulationLog -Message 'Iniciando login lógico no ProjectWise.'
     if ($UseGuiLogin -or [string]::IsNullOrWhiteSpace($Password)) {
-        $login = New-PWLogin -DatasourceName $DatasourceName -UseGui -DoNotCreateWorkingDirectory
+        $login = if ($env:PW_CENTRAL_LOGIN) { & $env:PW_CENTRAL_LOGIN -NoWorkDir } else { New-PWLogin -DatasourceName $DatasourceName -UseGui -DoNotCreateWorkingDirectory }
     }
     else {
         $securePassword = ConvertTo-SecureString $Password -AsPlainText -Force

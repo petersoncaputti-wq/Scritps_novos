@@ -16,10 +16,10 @@
         -CentralRoot $CentralRoot `
         -OnBack $OnBack `
         -PanelTitle '06 - Criar projetos no ProjectWise' `
-        -Etapas @('Faça login no ProjectWise.', 'Selecione a planilha de projetos.', 'Acompanhe a criação de cada projeto.') `
+        -Etapas @('Conexão com o ProjectWise.', 'Selecione a planilha de projetos.', 'Acompanhe a criação de cada projeto.') `
         -PythonRelativePath '..\ExecucaoManualUsuario\01 - Criar Projetos no ProjectWise.ps1' `
         -LogPrefix 'PW_CriarProjetos' `
         -LogDirectory '06-CriarProjetos' `
         -Runtime 'PowerShell' `
-        -HelpText "Ao iniciar, faça o login no ProjectWise e selecione a planilha de projetos.`r`nO andamento e o resultado de cada projeto serão exibidos nesta tela."
+        -HelpText "Após a conexão com o ProjectWise, selecione a planilha de projetos.`r`nO andamento e o resultado de cada projeto serão exibidos nesta tela."
 }

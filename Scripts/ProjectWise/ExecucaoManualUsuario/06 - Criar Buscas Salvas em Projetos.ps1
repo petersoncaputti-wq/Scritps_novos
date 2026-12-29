@@ -238,6 +238,10 @@ function Conectar-ProjectWise {
     catch {
     }
 
+    if ($env:PW_CENTRAL_LOGIN) {
+        $script:LoginPW = & $env:PW_CENTRAL_LOGIN
+        return
+    }
     foreach ($nomeCmdlet in @("New-PWLogin", "Get-PWLogin", "Open-PWConnection")) {
         $cmd = Get-Command $nomeCmdlet -ErrorAction SilentlyContinue
         if (-not $cmd) {

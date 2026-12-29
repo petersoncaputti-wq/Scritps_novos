@@ -276,9 +276,8 @@ def url_tela_membros_rbac(itwin_id: str) -> str:
 def abrir_portal_rbac(page: Page, itwin_id: str) -> None:
     url = url_tela_membros_rbac(itwin_id)
     print(f"[2/9] Acessando tela de membros RBAC: {url}")
-    page.goto(url, wait_until="domcontentloaded")
-    print("\nSe necessario, faca login manualmente no navegador.")
-    input("Quando estiver autenticado e a tela carregar, pressione ENTER no terminal...")
+    from login_web import abrir_rbac
+    abrir_rbac(page, url)
 
 
 def rbac_api(page: Page, method: str, path: str, payload: Optional[dict[str, Any]] = None) -> dict[str, Any]:
@@ -609,6 +608,17 @@ def resolver_role(role_informada: str, roles: list[dict[str, Any]]) -> dict[str,
     raise ValueError(f"Role nao encontrada: {role_informada}. Roles disponiveis: {disponiveis}")
 
 
+def resolver_roles(texto: str, roles: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    selecionadas = {}
+    for nome in texto.split(";"):
+        if nome.strip():
+            role = resolver_role(nome.strip(), roles)
+            selecionadas[role["id"]] = role
+    if not selecionadas:
+        raise ValueError("Informe pelo menos uma role.")
+    return list(selecionadas.values())
+
+
 def selecionar_role_padrao_por_lista(roles: list[dict[str, Any]]) -> str:
     if not roles:
         raise RuntimeError("Nenhuma role foi retornada pelo RBAC para selecao.")
@@ -621,9 +631,9 @@ def selecionar_role_padrao_por_lista(roles: list[dict[str, Any]]) -> str:
 
     print("\nRole RBAC para linhas sem role informada")
     if indice_padrao is not None:
-        print("Escolha pelo numero abaixo. ENTER usa Team Member.")
+        print("Escolha numeros separados por virgula ou nomes separados por ponto e virgula. ENTER usa Team Member.")
     else:
-        print("Escolha pelo numero abaixo. ENTER nao sera aceito porque Team Member nao foi retornado pela API.")
+        print("Escolha numeros separados por virgula ou nomes separados por ponto e virgula. ENTER nao sera aceito porque Team Member nao foi retornado pela API.")
     for indice, role in enumerate(roles, start=1):
         marcador = " [padrao]" if indice_padrao is not None and indice - 1 == indice_padrao else ""
         print(f"{indice:02d}. {role['displayName']} ({role['type']}){marcador}")
@@ -633,17 +643,18 @@ def selecionar_role_padrao_por_lista(roles: list[dict[str, Any]]) -> str:
         if not resposta:
             if indice_padrao is not None:
                 return roles[indice_padrao]["displayName"]
-            print("[AVISO] Informe o numero ou nome exato da role desejada.")
+            print("[AVISO] Informe pelo menos uma role.")
             continue
-        if resposta.isdigit():
-            indice = int(resposta)
-            if 1 <= indice <= len(roles):
-                return roles[indice - 1]["displayName"]
-            print(f"[AVISO] Informe um numero entre 1 e {len(roles)}.")
-            continue
-
         try:
-            return resolver_role(resposta, roles)["displayName"]
+            itens = [item.strip() for item in resposta.split(",")]
+            if all(item.isdigit() for item in itens):
+                indices = [int(item) for item in itens]
+                if any(i < 1 or i > len(roles) for i in indices):
+                    raise ValueError(f"Informe numeros entre 1 e {len(roles)}.")
+                nomes = [roles[i - 1]["displayName"] for i in indices]
+            else:
+                nomes = [r["displayName"] for r in resolver_roles(resposta, roles)]
+            return "; ".join(dict.fromkeys(nomes))
         except Exception as erro:
             print(f"[AVISO] {erro}")
 
@@ -663,7 +674,7 @@ def preencher_roles_pendentes(page: Page, projeto_referencia_id: str, linhas: li
         print(f"  [AVISO] Nao foi possivel complementar roles pelos membros existentes: {erro}")
 
     role_padrao = selecionar_role_padrao_por_lista(roles)
-    print(f"[OK] Role selecionada para linhas sem role: {role_padrao}")
+    print(f"[OK] Roles selecionadas para linhas sem role: {role_padrao}")
     return [
         linha if linha.role else LinhaInclusao(linha.linha, linha.email, linha.projeto, role_padrao)
         for linha in linhas
@@ -736,86 +747,94 @@ def montar_operacoes_rbac(page: Page, projetos: list[dict[str, Any]], linhas: li
     cache_usuarios: dict[str, list[dict[str, Any]]] = {}
     cache_convites: dict[str, list[dict[str, Any]]] = {}
 
-    for indice, linha in enumerate(linhas, start=1):
-        projetos_linha, criterio = resolver_projetos_linha(linha, projetos)
-        print(
-            f"- Linha {linha.linha or '-'} ({indice}/{len(linhas)}): "
-            f"{linha.email} -> {len(projetos_linha)} projeto(s) [{criterio}]"
-        )
-
+    # Um unico envio por membro e projeto evita sobrescrever roles de outra linha.
+    grupos = {}
+    for linha in linhas:
+        projetos_linha, _ = resolver_projetos_linha(linha, projetos)
         for projeto in projetos_linha:
-            itwin_id = projeto["projectId"]
-            try:
-                if itwin_id not in cache_roles:
-                    print(f"  Consultando roles: {projeto['nome']} ({itwin_id})")
-                    cache_roles[itwin_id] = buscar_roles_rbac(page, itwin_id)
-                if itwin_id not in cache_usuarios:
-                    print(f"  Consultando membros: {projeto['nome']} ({itwin_id})")
-                    cache_usuarios[itwin_id] = buscar_usuarios_rbac(page, itwin_id)
-                    roles_membros = extrair_roles_de_membros(cache_usuarios[itwin_id], itwin_id)
-                    if roles_membros:
-                        cache_roles[itwin_id] = deduplicar_roles(cache_roles[itwin_id] + roles_membros)
-                if itwin_id not in cache_convites:
-                    print(f"  Consultando convites: {projeto['nome']} ({itwin_id})")
-                    cache_convites[itwin_id] = buscar_convites_rbac(page, itwin_id)
+            chave = (projeto["projectId"], normalizar_email(linha.email))
+            grupos.setdefault(chave, (projeto, []))[1].append(linha)
 
-                role = resolver_role(linha.role, cache_roles[itwin_id])
-                usuario = localizar_usuario_por_email(cache_usuarios[itwin_id], linha.email)
-                convite = localizar_convite_por_email(cache_convites[itwin_id], linha.email) if not usuario else None
-                registro_atual = usuario or convite or {}
-                role_ids_atuais = extrair_role_ids_usuario(registro_atual)
-                role_ids_desejados = list(dict.fromkeys(role_ids_atuais + [role["id"]]))
-                status = "participante" if usuario else "convite_pendente" if convite else "nao_encontrado"
-                acao = "atualizar_roles" if usuario else "adicionar_usuario"
-                if registro_atual and role["id"] in role_ids_atuais:
-                    acao = "sem_alteracao"
-                elif convite:
-                    acao = "erro_convite_role_divergente"
+    for projeto, grupo in grupos.values():
+        linha = grupo[0]
+        numeros = ", ".join(str(item.linha) for item in grupo) if len(grupo) > 1 else linha.linha
+        informadas = "; ".join(item.role for item in grupo)
+        itwin_id = projeto["projectId"]
+        print(f"- Linha {numeros or '-'}: {linha.email} -> {projeto['nome']}")
+        try:
+            if itwin_id not in cache_roles:
+                print(f"  Consultando roles: {projeto['nome']} ({itwin_id})")
+                cache_roles[itwin_id] = buscar_roles_rbac(page, itwin_id)
+            if itwin_id not in cache_usuarios:
+                print(f"  Consultando membros: {projeto['nome']} ({itwin_id})")
+                cache_usuarios[itwin_id] = buscar_usuarios_rbac(page, itwin_id)
+                roles_membros = extrair_roles_de_membros(cache_usuarios[itwin_id], itwin_id)
+                if roles_membros:
+                    cache_roles[itwin_id] = deduplicar_roles(cache_roles[itwin_id] + roles_membros)
+            if itwin_id not in cache_convites:
+                print(f"  Consultando convites: {projeto['nome']} ({itwin_id})")
+                cache_convites[itwin_id] = buscar_convites_rbac(page, itwin_id)
 
-                operacoes.append(
-                    {
-                        "email": linha.email,
-                        "linhaPlanilha": linha.linha,
-                        "projetoInformado": linha.projeto,
-                        "nomeProjeto": projeto["nome"],
-                        "origemProjectWise": projeto.get("origemProjectWise"),
-                        "criterioCruzamento": projeto.get("criterioCruzamento"),
-                        "connectSpaceId": projeto["connectSpaceId"],
-                        "projectId": itwin_id,
-                        "acaoSolicitada": "incluir_rbac",
-                        "acaoEfetiva": acao,
-                        "status": status,
-                        "membro": usuario or {},
-                        "convite": convite or {},
-                        "roleInformada": linha.role,
-                        "roleResolvida": role,
-                        "roleIdsDesejados": role_ids_desejados,
-                        "rolesDisponiveis": [
-                            {"id": item["id"], "displayName": item["displayName"], "type": item["type"]}
-                            for item in cache_roles[itwin_id]
-                        ],
-                    }
-                )
-            except Exception as erro:
-                print(f"  [ERRO] Falha ao preparar {linha.email} em {projeto.get('nome')}: {erro}")
-                operacoes.append(
-                    {
-                        "email": linha.email,
-                        "linhaPlanilha": linha.linha,
-                        "projetoInformado": linha.projeto,
-                        "nomeProjeto": projeto.get("nome"),
-                        "origemProjectWise": projeto.get("origemProjectWise"),
-                        "criterioCruzamento": projeto.get("criterioCruzamento"),
-                        "connectSpaceId": projeto.get("connectSpaceId"),
-                        "projectId": itwin_id,
-                        "acaoSolicitada": "incluir_rbac",
-                        "acaoEfetiva": "erro_preparacao_rbac",
-                        "status": "erro_preparacao_rbac",
-                        "membro": {},
-                        "roleInformada": linha.role,
-                        "erro": str(erro),
-                    }
-                )
+            selecionadas = resolver_roles(informadas, cache_roles[itwin_id])
+            ids = [r["id"] for r in selecionadas]
+            usuario = localizar_usuario_por_email(cache_usuarios[itwin_id], linha.email)
+            convite = localizar_convite_por_email(cache_convites[itwin_id], linha.email) if not usuario else None
+            registro_atual = usuario or convite or {}
+            role_ids_atuais = extrair_role_ids_usuario(registro_atual)
+            role_ids_desejados = list(dict.fromkeys(role_ids_atuais + ids))
+            status = "participante" if usuario else "convite_pendente" if convite else "nao_encontrado"
+            acao = "atualizar_roles" if usuario else "adicionar_usuario"
+            if registro_atual and set(ids).issubset(role_ids_atuais):
+                acao = "sem_alteracao"
+            elif convite:
+                acao = "erro_convite_role_divergente"
+
+            operacoes.append(
+                {
+                    "email": linha.email,
+                    "linhaPlanilha": numeros,
+                    "projetoInformado": linha.projeto,
+                    "nomeProjeto": projeto["nome"],
+                    "origemProjectWise": projeto.get("origemProjectWise"),
+                    "criterioCruzamento": projeto.get("criterioCruzamento"),
+                    "connectSpaceId": projeto["connectSpaceId"],
+                    "projectId": itwin_id,
+                    "acaoSolicitada": "incluir_rbac",
+                    "acaoEfetiva": acao,
+                    "status": status,
+                    "membro": usuario or {},
+                    "convite": convite or {},
+                    "roleInformada": informadas,
+                    "roleResolvida": selecionadas[0] if len(selecionadas) == 1 else None,
+                    "rolesResolvidas": selecionadas,
+                    "rolesNovas": [r for r in selecionadas if r["id"] not in role_ids_atuais],
+                    "roleIdsDesejados": role_ids_desejados,
+                    "rolesDisponiveis": [
+                        {"id": item["id"], "displayName": item["displayName"], "type": item["type"]}
+                        for item in cache_roles[itwin_id]
+                    ],
+                }
+            )
+        except Exception as erro:
+            print(f"  [ERRO] Falha ao preparar {linha.email} em {projeto.get('nome')}: {erro}")
+            operacoes.append(
+                {
+                    "email": linha.email,
+                    "linhaPlanilha": numeros,
+                    "projetoInformado": linha.projeto,
+                    "nomeProjeto": projeto.get("nome"),
+                    "origemProjectWise": projeto.get("origemProjectWise"),
+                    "criterioCruzamento": projeto.get("criterioCruzamento"),
+                    "connectSpaceId": projeto.get("connectSpaceId"),
+                    "projectId": itwin_id,
+                    "acaoSolicitada": "incluir_rbac",
+                    "acaoEfetiva": "erro_preparacao_rbac",
+                    "status": "erro_preparacao_rbac",
+                    "membro": {},
+                    "roleInformada": informadas,
+                    "erro": str(erro),
+                }
+            )
 
     return operacoes
 
@@ -830,13 +849,14 @@ def exibir_previa_rbac(operacoes: list[dict[str, Any]]) -> None:
     print(f"- Operacoes planejadas: {len(operacoes)}")
     print(f"- Operacoes aplicaveis: {len(aplicaveis)}")
 
+    print(f"- Novas atribuicoes previstas: {sum(len(op['rolesNovas']) for op in aplicaveis)}")
     for indice, op in enumerate(operacoes, start=1):
-        role = op.get("roleResolvida") or {}
+        roles = op.get("rolesResolvidas", [])
         print(
             f"{indice:03d}. Linha {op.get('linhaPlanilha') or '-'} | {op.get('email')} | "
             f"{op.get('nomeProjeto') or op.get('projectId')} | {op.get('acaoEfetiva')}"
         )
-        if role:
+        for role in roles:
             print(f"     Role: {role.get('displayName')} [{role.get('type')}]")
         if op.get("erro"):
             print(f"     Erro: {op.get('erro')}")
@@ -857,6 +877,15 @@ def confirmar_aplicacao_rbac(operacoes: list[dict[str, Any]]) -> bool:
     if ignoradas:
         print(f"- Operacoes apenas informativas/ignoradas: {ignoradas}")
 
+    elevadas = sorted({
+        role["displayName"] for op in aplicaveis for role in op["rolesNovas"]
+        if normalizar_texto_chave(role["displayName"]) in {"owner", "pwdm administrator"}
+    })
+    if elevadas:
+        pergunta = f"Permissoes elevadas: {', '.join(elevadas)}. Autorizar essas roles? [S/N]: "
+        if input(pergunta).strip().lower() not in {"s", "sim", "y", "yes"}:
+            return False
+
     while True:
         resposta = input("Aplicar as operacoes no Bentley RBAC? [S/N]: ").strip().lower()
         if resposta in {"s", "sim", "y", "yes"}:
@@ -872,17 +901,17 @@ def aplicar_operacao_rbac(page: Page, op: dict[str, Any]) -> dict[str, Any]:
     email = op["email"]
 
     if acao == "sem_alteracao":
-        return {"status": "sem_alteracao", "mensagem": "Usuario ja possui a role desejada."}
+        return {"status": "sem_alteracao", "mensagem": "Usuario ja possui todas as roles solicitadas."}
     if acao == "erro_preparacao_rbac":
         return {"status": "ignorado_erro_preparacao", "mensagem": op.get("erro")}
     if acao == "erro_convite_role_divergente":
         return {
             "status": "erro",
-            "erro": "Convite pendente encontrado sem a role desejada; requer revisao manual do convite.",
+            "erro": "Convite pendente encontrado sem todas as roles solicitadas; requer revisao manual do convite.",
         }
     if acao == "adicionar_usuario":
         payload = {
-            "members": [{"email": email, "roleIds": [op["roleResolvida"]["id"]]}],
+            "members": [{"email": email, "roleIds": op["roleIdsDesejados"]}],
             "customMessage": "",
         }
         resposta = rbac_api(page, "POST", f"/{itwin_id}/members/users", payload)
@@ -895,16 +924,15 @@ def aplicar_operacao_rbac(page: Page, op: dict[str, Any]) -> dict[str, Any]:
                 usuario = localizar_usuario_por_email(usuarios, email)
                 if usuario:
                     role_ids_atuais = extrair_role_ids_usuario(usuario)
-                    role_id = op["roleResolvida"]["id"]
-                    if role_id in role_ids_atuais:
+                    if set(op["roleIdsDesejados"]).issubset(role_ids_atuais):
                         return {
                             "status": "sem_alteracao",
-                            "mensagem": "Usuario localizado apos conflito e ja possui a role desejada.",
+                            "mensagem": "Usuario localizado apos conflito e ja possui todas as roles solicitadas.",
                         }
                     user_id = extrair_id_usuario(usuario)
                     if not user_id:
                         raise RuntimeError(f"Usuario localizado apos conflito sem id: {email}")
-                    role_ids = list(dict.fromkeys(role_ids_atuais + [role_id]))
+                    role_ids = list(dict.fromkeys(role_ids_atuais + op["roleIdsDesejados"]))
                     body = exigir_rbac_ok(
                         rbac_api(page, "PATCH", f"/{itwin_id}/members/users/{user_id}", {"roleIds": role_ids}),
                         f"Atualizar roles apos conflito de {email} em {itwin_id}",
@@ -914,14 +942,13 @@ def aplicar_operacao_rbac(page: Page, op: dict[str, Any]) -> dict[str, Any]:
                 convites = buscar_convites_rbac(page, itwin_id)
                 convite = localizar_convite_por_email(convites, email)
                 if convite:
-                    role_id = op["roleResolvida"]["id"]
-                    if role_id in extrair_role_ids_usuario(convite):
+                    if set(op["roleIdsDesejados"]).issubset(extrair_role_ids_usuario(convite)):
                         return {
                             "status": "sem_alteracao",
-                            "mensagem": "Convite pendente localizado apos conflito e ja possui a role desejada.",
+                            "mensagem": "Convite pendente localizado apos conflito e ja possui todas as roles solicitadas.",
                         }
                     raise RuntimeError(
-                        f"Convite pendente de {email} existe em {itwin_id}, mas nao possui a role desejada."
+                        f"Convite pendente de {email} existe em {itwin_id}, mas nao possui todas as roles solicitadas."
                     )
         body = exigir_rbac_ok(resposta, f"Adicionar usuario {email} em {itwin_id}")
         return {"status": "adicionado", "body": body}

@@ -259,7 +259,7 @@ Verifique os campos:
 $login = $null
 
 try {
-    $login = New-PWLogin
+    $login = if ($env:PW_CENTRAL_LOGIN) { & $env:PW_CENTRAL_LOGIN } else { New-PWLogin }
 
     if (-not $login) {
         Write-Host "Login no ProjectWise não realizado."

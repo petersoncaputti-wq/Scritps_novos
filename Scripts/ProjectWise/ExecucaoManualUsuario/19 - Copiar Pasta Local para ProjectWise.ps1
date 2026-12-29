@@ -228,7 +228,8 @@ try {
     if (-not (Testar-SessaoPW)) {
         $login = @{ UseGui = $true; DoNotCreateWorkingDirectory = $true; ErrorAction = 'Stop' }
         if ($DatasourceName) { $login.DatasourceName = $DatasourceName }
-        if (-not (New-PWLogin @login)) { throw 'Login cancelado ou nao concluido.' }
+        $connected = if ($env:PW_CENTRAL_LOGIN) { & $env:PW_CENTRAL_LOGIN -NoWorkDir } else { New-PWLogin @login }
+        if (-not $connected) { throw 'Login cancelado ou nao concluido.' }
         $loginCriado = $true
     }
     Get-PWCurrentDatasource | Format-List | Out-Host
